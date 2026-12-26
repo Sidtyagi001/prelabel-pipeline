@@ -1,0 +1,13 @@
+{
+  "unit": "seconds",
+  "source": "simulated",
+  "description": "Simulated human review/correction times for sample data.",
+  "images": {
+    "scene_01.png": 16.5,
+    "scene_02.png": 34.0,
+    "scene_03.png": 38.5,
+    "scene_04.png": 29.0,
+    "scene_05.png": 14.0,
+    "scene_06.png": 23.5
+  }
+}

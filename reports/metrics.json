@@ -1,0 +1,304 @@
+{
+  "thresholds": {
+    "iou_threshold": 0.5,
+    "accept_iou_threshold": 0.9
+  },
+  "timing_source": "simulated",
+  "summary": {
+    "images_evaluated": 6,
+    "images_with_timing": 6,
+    "total_ai_shapes": 21,
+    "total_human_shapes": 21,
+    "accepted": 12,
+    "edited": 6,
+    "relabeled": 1,
+    "rejected": 2,
+    "added": 2,
+    "acceptance_rate": 0.5714,
+    "match_rate": 0.8571,
+    "mean_iou": 0.9181,
+    "mean_geo_iou_including_relabels": 0.9224,
+    "total_baseline_sec": 455.0,
+    "total_corrected_sec": 155.5,
+    "total_time_saved_sec": 299.5,
+    "time_saved_pct": 65.82
+  },
+  "per_image": [
+    {
+      "image": "scene_01.png",
+      "total_ai_shapes": 3,
+      "total_human_shapes": 3,
+      "accepted": 2,
+      "edited": 1,
+      "relabeled": 0,
+      "rejected": 0,
+      "added": 0,
+      "acceptance_rate": 0.6667,
+      "match_rate": 1.0,
+      "mean_iou": 0.8851,
+      "baseline_sec": 72.0,
+      "corrected_sec": 16.5,
+      "time_saved_sec": 55.5,
+      "time_saved_pct": 77.08,
+      "shapes": [
+        {
+          "outcome": "accepted",
+          "ai_label": "cup",
+          "human_label": "cup",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "box",
+          "human_label": "box",
+          "shape_type": "rectangle",
+          "iou": 0.9747
+        },
+        {
+          "outcome": "edited",
+          "ai_label": "bottle",
+          "human_label": "bottle",
+          "shape_type": "rectangle",
+          "iou": 0.6806
+        }
+      ]
+    },
+    {
+      "image": "scene_02.png",
+      "total_ai_shapes": 3,
+      "total_human_shapes": 4,
+      "accepted": 2,
+      "edited": 1,
+      "relabeled": 0,
+      "rejected": 0,
+      "added": 1,
+      "acceptance_rate": 0.6667,
+      "match_rate": 1.0,
+      "mean_iou": 0.9603,
+      "baseline_sec": 88.0,
+      "corrected_sec": 34.0,
+      "time_saved_sec": 54.0,
+      "time_saved_pct": 61.36,
+      "shapes": [
+        {
+          "outcome": "accepted",
+          "ai_label": "box",
+          "human_label": "box",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "bottle",
+          "human_label": "bottle",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "edited",
+          "ai_label": "tray",
+          "human_label": "tray",
+          "shape_type": "polygon",
+          "iou": 0.8809
+        },
+        {
+          "outcome": "added",
+          "ai_label": null,
+          "human_label": "cup",
+          "shape_type": "rectangle",
+          "iou": 0.0
+        }
+      ]
+    },
+    {
+      "image": "scene_03.png",
+      "total_ai_shapes": 4,
+      "total_human_shapes": 3,
+      "accepted": 1,
+      "edited": 1,
+      "relabeled": 1,
+      "rejected": 1,
+      "added": 0,
+      "acceptance_rate": 0.25,
+      "match_rate": 0.5,
+      "mean_iou": 0.8555,
+      "baseline_sec": 64.0,
+      "corrected_sec": 38.5,
+      "time_saved_sec": 25.5,
+      "time_saved_pct": 39.84,
+      "shapes": [
+        {
+          "outcome": "accepted",
+          "ai_label": "bottle",
+          "human_label": "bottle",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "edited",
+          "ai_label": "box",
+          "human_label": "box",
+          "shape_type": "rectangle",
+          "iou": 0.711
+        },
+        {
+          "outcome": "relabeled",
+          "ai_label": "bottle",
+          "human_label": "cup",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "rejected",
+          "ai_label": "cup",
+          "human_label": null,
+          "shape_type": "rectangle",
+          "iou": 0.0
+        }
+      ]
+    },
+    {
+      "image": "scene_04.png",
+      "total_ai_shapes": 4,
+      "total_human_shapes": 5,
+      "accepted": 3,
+      "edited": 1,
+      "relabeled": 0,
+      "rejected": 0,
+      "added": 1,
+      "acceptance_rate": 0.75,
+      "match_rate": 1.0,
+      "mean_iou": 0.9175,
+      "baseline_sec": 95.0,
+      "corrected_sec": 29.0,
+      "time_saved_sec": 66.0,
+      "time_saved_pct": 69.47,
+      "shapes": [
+        {
+          "outcome": "accepted",
+          "ai_label": "tray",
+          "human_label": "tray",
+          "shape_type": "polygon",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "box",
+          "human_label": "box",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "bottle",
+          "human_label": "bottle",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "edited",
+          "ai_label": "cup",
+          "human_label": "cup",
+          "shape_type": "rectangle",
+          "iou": 0.6699
+        },
+        {
+          "outcome": "added",
+          "ai_label": null,
+          "human_label": "cup",
+          "shape_type": "rectangle",
+          "iou": 0.0
+        }
+      ]
+    },
+    {
+      "image": "scene_05.png",
+      "total_ai_shapes": 3,
+      "total_human_shapes": 2,
+      "accepted": 2,
+      "edited": 0,
+      "relabeled": 0,
+      "rejected": 1,
+      "added": 0,
+      "acceptance_rate": 0.6667,
+      "match_rate": 0.6667,
+      "mean_iou": 1.0,
+      "baseline_sec": 56.0,
+      "corrected_sec": 14.0,
+      "time_saved_sec": 42.0,
+      "time_saved_pct": 75.0,
+      "shapes": [
+        {
+          "outcome": "accepted",
+          "ai_label": "box",
+          "human_label": "box",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "bottle",
+          "human_label": "bottle",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "rejected",
+          "ai_label": "box",
+          "human_label": null,
+          "shape_type": "rectangle",
+          "iou": 0.0
+        }
+      ]
+    },
+    {
+      "image": "scene_06.png",
+      "total_ai_shapes": 4,
+      "total_human_shapes": 4,
+      "accepted": 2,
+      "edited": 2,
+      "relabeled": 0,
+      "rejected": 0,
+      "added": 0,
+      "acceptance_rate": 0.5,
+      "match_rate": 1.0,
+      "mean_iou": 0.902,
+      "baseline_sec": 80.0,
+      "corrected_sec": 23.5,
+      "time_saved_sec": 56.5,
+      "time_saved_pct": 70.62,
+      "shapes": [
+        {
+          "outcome": "accepted",
+          "ai_label": "cup",
+          "human_label": "cup",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "bottle",
+          "human_label": "bottle",
+          "shape_type": "rectangle",
+          "iou": 1.0
+        },
+        {
+          "outcome": "edited",
+          "ai_label": "tray",
+          "human_label": "tray",
+          "shape_type": "polygon",
+          "iou": 0.8208
+        },
+        {
+          "outcome": "edited",
+          "ai_label": "box",
+          "human_label": "box",
+          "shape_type": "rectangle",
+          "iou": 0.7872
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,12 @@
+{
+  "unit": "seconds",
+  "description": "Simulated manual-from-scratch baseline annotation time per image.",
+  "images": {
+    "scene_01.png": 72.0,
+    "scene_02.png": 88.0,
+    "scene_03.png": 64.0,
+    "scene_04.png": 95.0,
+    "scene_05.png": 56.0,
+    "scene_06.png": 80.0
+  }
+}

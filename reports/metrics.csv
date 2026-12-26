@@ -1,0 +1,7 @@
+image,total_ai_shapes,total_human_shapes,accepted,edited,relabeled,rejected,added,acceptance_rate,match_rate,mean_iou,baseline_sec,corrected_sec,time_saved_sec,time_saved_pct
+scene_01.png,3,3,2,1,0,0,0,0.6667,1.0,0.8851,72.0,16.5,55.5,77.08
+scene_02.png,3,4,2,1,0,0,1,0.6667,1.0,0.9603,88.0,34.0,54.0,61.36
+scene_03.png,4,3,1,1,1,1,0,0.25,0.5,0.8555,64.0,38.5,25.5,39.84
+scene_04.png,4,5,3,1,0,0,1,0.75,1.0,0.9175,95.0,29.0,66.0,69.47
+scene_05.png,3,2,2,0,0,1,0,0.6667,0.6667,1.0,56.0,14.0,42.0,75.0
+scene_06.png,4,4,2,2,0,0,0,0.5,1.0,0.902,80.0,23.5,56.5,70.62

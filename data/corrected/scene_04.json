@@ -1,0 +1,108 @@
+{
+  "version": "5.5.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "tray",
+      "points": [
+        [
+          58.0,
+          300.0
+        ],
+        [
+          340.0,
+          285.0
+        ],
+        [
+          368.0,
+          420.0
+        ],
+        [
+          72.0,
+          434.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "box",
+      "points": [
+        [
+          88.0,
+          120.0
+        ],
+        [
+          220.0,
+          280.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "cup",
+      "points": [
+        [
+          252.0,
+          165.0
+        ],
+        [
+          336.0,
+          282.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "bottle",
+      "points": [
+        [
+          426.0,
+          70.0
+        ],
+        [
+          506.0,
+          294.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "cup",
+      "points": [
+        [
+          518.0,
+          310.0
+        ],
+        [
+          606.0,
+          412.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "../raw/scene_04.png",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640
+}

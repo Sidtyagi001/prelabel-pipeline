@@ -1,0 +1,359 @@
+{
+  "note": "Synthetic sample metadata for offline mock pre-labeling and simulation only.",
+  "images": {
+    "scene_01.png": {
+      "width": 640,
+      "height": 480,
+      "objects": [
+        {
+          "label": "box",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              56,
+              72
+            ],
+            [
+              218,
+              224
+            ]
+          ]
+        },
+        {
+          "label": "bottle",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              285,
+              92
+            ],
+            [
+              358,
+              305
+            ]
+          ]
+        },
+        {
+          "label": "cup",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              430,
+              220
+            ],
+            [
+              548,
+              345
+            ]
+          ]
+        }
+      ]
+    },
+    "scene_02.png": {
+      "width": 640,
+      "height": 480,
+      "objects": [
+        {
+          "label": "box",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              70,
+              120
+            ],
+            [
+              235,
+              310
+            ]
+          ]
+        },
+        {
+          "label": "tray",
+          "shape_type": "polygon",
+          "points": [
+            [
+              275,
+              250
+            ],
+            [
+              565,
+              232
+            ],
+            [
+              590,
+              385
+            ],
+            [
+              292,
+              408
+            ]
+          ]
+        },
+        {
+          "label": "cup",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              335,
+              132
+            ],
+            [
+              435,
+              236
+            ]
+          ]
+        },
+        {
+          "label": "bottle",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              480,
+              74
+            ],
+            [
+              548,
+              238
+            ]
+          ]
+        }
+      ]
+    },
+    "scene_03.png": {
+      "width": 640,
+      "height": 480,
+      "objects": [
+        {
+          "label": "bottle",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              108,
+              86
+            ],
+            [
+              186,
+              336
+            ]
+          ]
+        },
+        {
+          "label": "cup",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              270,
+              188
+            ],
+            [
+              385,
+              326
+            ]
+          ]
+        },
+        {
+          "label": "box",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              430,
+              96
+            ],
+            [
+              588,
+              286
+            ]
+          ]
+        }
+      ]
+    },
+    "scene_04.png": {
+      "width": 640,
+      "height": 480,
+      "objects": [
+        {
+          "label": "tray",
+          "shape_type": "polygon",
+          "points": [
+            [
+              58,
+              300
+            ],
+            [
+              340,
+              285
+            ],
+            [
+              368,
+              420
+            ],
+            [
+              72,
+              434
+            ]
+          ]
+        },
+        {
+          "label": "box",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              88,
+              120
+            ],
+            [
+              220,
+              280
+            ]
+          ]
+        },
+        {
+          "label": "cup",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              252,
+              165
+            ],
+            [
+              336,
+              282
+            ]
+          ]
+        },
+        {
+          "label": "bottle",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              426,
+              70
+            ],
+            [
+              506,
+              294
+            ]
+          ]
+        },
+        {
+          "label": "cup",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              518,
+              310
+            ],
+            [
+              606,
+              412
+            ]
+          ]
+        }
+      ]
+    },
+    "scene_05.png": {
+      "width": 640,
+      "height": 480,
+      "objects": [
+        {
+          "label": "box",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              95,
+              110
+            ],
+            [
+              312,
+              332
+            ]
+          ]
+        },
+        {
+          "label": "bottle",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              400,
+              128
+            ],
+            [
+              488,
+              355
+            ]
+          ]
+        }
+      ]
+    },
+    "scene_06.png": {
+      "width": 640,
+      "height": 480,
+      "objects": [
+        {
+          "label": "tray",
+          "shape_type": "polygon",
+          "points": [
+            [
+              120,
+              315
+            ],
+            [
+              495,
+              295
+            ],
+            [
+              535,
+              428
+            ],
+            [
+              96,
+              440
+            ]
+          ]
+        },
+        {
+          "label": "cup",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              155,
+              180
+            ],
+            [
+              248,
+              296
+            ]
+          ]
+        },
+        {
+          "label": "box",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              286,
+              84
+            ],
+            [
+              468,
+              282
+            ]
+          ]
+        },
+        {
+          "label": "bottle",
+          "shape_type": "rectangle",
+          "points": [
+            [
+              504,
+              92
+            ],
+            [
+              580,
+              292
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

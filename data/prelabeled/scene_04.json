@@ -1,0 +1,90 @@
+{
+  "version": "5.5.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "tray",
+      "points": [
+        [
+          58.0,
+          300.0
+        ],
+        [
+          340.0,
+          285.0
+        ],
+        [
+          368.0,
+          420.0
+        ],
+        [
+          72.0,
+          434.0
+        ]
+      ],
+      "group_id": null,
+      "description": "mock:auto",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "box",
+      "points": [
+        [
+          88.0,
+          120.0
+        ],
+        [
+          220.0,
+          280.0
+        ]
+      ],
+      "group_id": null,
+      "description": "mock:auto",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "cup",
+      "points": [
+        [
+          262.0,
+          171.0
+        ],
+        [
+          350.0,
+          292.0
+        ]
+      ],
+      "group_id": null,
+      "description": "mock:auto",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "bottle",
+      "points": [
+        [
+          426.0,
+          70.0
+        ],
+        [
+          506.0,
+          294.0
+        ]
+      ],
+      "group_id": null,
+      "description": "mock:auto",
+      "shape_type": "rectangle",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "../raw/scene_04.png",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640
+}
