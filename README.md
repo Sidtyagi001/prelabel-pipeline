@@ -4,23 +4,74 @@
 
 **Human-in-the-loop AI pre-labeling, LabelMe correction, IoU quality evaluation, and annotation time-saved dashboard for both object detection/annotation and segmentation (polygon + mask) — all offline, reproducible, and safe for original datasets.**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Try%20it%20online-0f766e)](https://sidtyagi001.github.io/prelabel-pipeline/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Format: LabelMe JSON](https://img.shields.io/badge/Format-LabelMe%20JSON-0f766e)](#usage-guide)
 [![Tasks: Detection + Segmentation](https://img.shields.io/badge/Tasks-Detection%20%2B%20Segmentation-7c3aed)](#segmentation-mode)
 [![Dependencies: Pillow](https://img.shields.io/badge/Core%20Deps-Stdlib%20%2B%20Pillow-15803d)](requirements.txt)
-[![Tests: 40 Passing](https://img.shields.io/badge/Tests-40%20passing-15803d)](#running-tests)
+[![Tests: 51 Passing](https://img.shields.io/badge/Tests-51%20passing-15803d)](#running-tests)
 [![Dashboard: Offline HTML](https://img.shields.io/badge/Dashboard-Offline%20HTML%20%2B%20SVG-0284c7)](#screenshots)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate)](LICENSE)
 
-[Quick Start](#quick-start) · [Screenshots](#screenshots) · [How It Works](#how-it-works) · [Metrics](#metric-definitions) · [Real Model Hook](#plugging-in-a-real-vision-model) · [FAQ](#frequently-asked-questions)
+[**Try Live Demo**](https://sidtyagi001.github.io/prelabel-pipeline/) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [How It Works](#how-it-works) · [Metrics](#metric-definitions) · [Real Model Hook](#plugging-in-a-real-vision-model) · [FAQ](#frequently-asked-questions)
 
 </div>
 
 ---
 
+### [▶ Try it live in your browser →](https://sidtyagi001.github.io/prelabel-pipeline/)
+
+**No install, sign-up, or API keys required.** The GitHub Pages demo runs the evaluation logic entirely in your browser on the repository's bundled sample images, LabelMe JSON outputs, and generated reports. The sample scenes and human corrections are **synthetic/simulated** and labelled as such on the page. Prefer to run it yourself? Jump to [Installation](#installation) and [Quick Start](#quick-start).
+
 > **TL;DR:** `prelabel-pipeline` is a lightweight Python computer-vision workflow where a vision model pre-labels images into **LabelMe JSON** format, a human annotator reviews and corrects them in **labelme**, and a standalone offline HTML dashboard measures **acceptance rate**, **AI-vs-human IoU** (rectangles, polygons, and segmentation masks), **semantic segmentation mIoU / Dice / pixel accuracy**, and **time saved** against a manual baseline—while keeping original input files strictly read-only with SHA-256 verification.
 
 > **Segmentation support:** Run `python run_pipeline.py --task segmentation` (or `--task both`) for polygon + LabelMe `mask` (base64 PNG) pre-labeling, simulated/interactive correction, instance + semantic segmentation metrics, and a dedicated segmentation dashboard. See [Segmentation Mode](#segmentation-mode).
+
+## Live Demo
+
+**Try it live:** **https://sidtyagi001.github.io/prelabel-pipeline/**
+
+The static GitHub Pages site in [`docs/`](docs/index.html) lets you explore real sample results before installing anything:
+
+- **Interactive annotation viewer** — switch between detection and segmentation scenes, toggle Overlay / AI only / Human only, and hover or tap a shape to see its label, IoU, and outcome (`Accepted`, `Edited`, `Relabeled`, `Rejected`, or `Added`).
+- **Live threshold explorer** — drag the match and accept IoU sliders (defaults `0.50` / `0.90`) and watch KPIs, the outcome breakdown, semantic panel, per-image table, and the matching CLI command recompute instantly.
+- **Exact default results** — pairwise shape IoUs were precomputed by the real Python `compute_shape_iou`; the browser applies the same greedy matching, outcome rules, timing aggregation, and rounding as `src/metrics.py`. At default thresholds, both tasks reproduce `reports/metrics.json` and `reports/segmentation/metrics.json` exactly. A status line confirms this live.
+- **Semantic segmentation** — per-scene and batch pixel metrics (mIoU, Dice, pixel accuracy, frequency-weighted IoU, per-class stats) computed by `src/segmentation.py`, alongside the instance-level breakdown.
+- **One-click scenarios** — six guided use cases load the right task, image, thresholds, and a highlighted shape: QA a detection batch, find missed objects, review mask boundary drift, audit a segmentation class mix-up, inspect time saved, and test strict thresholds.
+- **Download & real reports** — download the current metrics JSON for any threshold pair, or open the copied offline HTML dashboards and JSON/CSV reports directly from the demo.
+- **Works on desktop and mobile** — no frameworks, no external fonts/CDNs, and no network requests beyond the static files.
+
+![Pre-Label Pipeline live browser demo](docs/screenshots/live-demo.png)
+
+### Use cases you can try in the demo
+
+| Scenario | What to look for |
+| :--- | :--- |
+| **QA a detection batch before handoff** | Open `scene_03.png`: one accepted box, one edited box, a relabeled bottle→cup, and a hallucinated cup that the reviewer rejected. |
+| **Find missed objects (false negatives)** | Open `scene_02.png`: the AI missed a cup, counted under **Added**. A pure time-saved view hides this recall gap. |
+| **Review mask boundary drift** | Open `seg_03.png`: a shifted car mask is **Edited**, a hallucinated person mask is **Rejected**, and the scene's semantic mIoU reflects the pixel error. |
+| **Audit a class mix-up in segmentation** | Open `seg_02.png`: a tree is mislabeled as a person and a car is missed. Instance mean IoU still reads `1.000`, while the selected scene's semantic mIoU is `0.319` (batch mIoU `0.743`). |
+| **Measure annotation ROI** | Compare the simulated manual baseline against AI-assisted correction time. All timing values in the demo are sample data, not live measurements. |
+| **Balance review budget vs. strictness** | Apply strict `0.85 / 0.95` thresholds to `scene_06.png` and watch borderline shapes move out of **Accepted** without changing the predictions. |
+
+### Demo vs. installed pipeline
+
+| Area | Live browser demo (`/docs` on GitHub Pages) | Installed pipeline (Python CLI / library) |
+| :--- | :--- | :--- |
+| **Input data** | Bundled synthetic sample scenes and sample LabelMe JSONs — **simulated**, nothing is uploaded. | Your images and LabelMe JSONs under `data/raw/`, `prelabeled/`, and `corrected/`. |
+| **Pre-labeling** | Outputs already produced by the deterministic `mock` / `mock-seg` providers, bundled as static data. | `mock` / `mock-seg` for offline samples, or your own `PrelabelProvider` (YOLO, GroundingDINO, SAM, etc.). |
+| **Human correction** | Simulated corrections from the sample run; nothing is saved or edited. | `labelme` GUI with real wall-clock timing per image, or `--simulate-human` for headless/CI runs. |
+| **Evaluation** | Browser port of matching, outcomes, timing, and semantic aggregation from `src/metrics.py` / `src/segmentation.py`; pairwise shape IoUs were computed by the real Python engine. | Full Python engine for arbitrary shapes, images, and thresholds, including mask/polygon rasterization at evaluation time. |
+| **Outputs** | Interactive canvas, live threshold exploration, downloadable current-results JSON, and links to copied reports. | `metrics.json`, `metrics.csv`, offline HTML dashboard, and SHA-256 manifest verification that raw inputs never change. |
+
+To rebuild the demo data after changing sample data or reports, and to preview the static site locally:
+
+```bash
+python -m src.demo_export                  # refresh docs/assets/demo-data.js, samples, and reports
+python -m http.server 8000 --directory docs   # open http://localhost:8000/
+```
+
+**GitHub Pages setup (one-time, if not already enabled):** open the repository **Settings → Pages**, set **Source** to **Deploy from a branch**, choose branch **`main`** and folder **`/docs`**, then save. The included `docs/.nojekyll` file makes Pages serve the static files as-is without Jekyll processing. No build step or GitHub Actions workflow is required at deploy time.
 
 ## Screenshots
 
@@ -46,6 +97,7 @@ Side-by-side comparison generated directly from the included sample run (`data/r
 
 ## Table of Contents
 
+- [Live Demo](#live-demo)
 - [Why Pre-Label Pipeline?](#why-pre-label-pipeline)
 - [Key Features](#key-features)
 - [How It Works](#how-it-works)
@@ -93,9 +145,10 @@ This tool answers that question with auditable, repeatable numbers:
 | **Acceptance & Error Taxonomy** | Tracks `accepted`, `edited`, `relabeled`, `rejected` (FP), and `added` (FN) using configurable IoU thresholds. |
 | **Paired Time-Saved Tracking** | Compares `manual_baseline_sec` vs. `corrected_sec` strictly over paired images and warns on missing or zero baselines. |
 | **Offline HTML Dashboard** | Self-contained `reports/dashboard.html` with inline SVG charts, responsive layout, HTML escaping, and clear `Sample / Simulated Data` labeling. |
+| **Interactive Browser Demo** | Zero-install GitHub Pages site in `docs/` with an annotation canvas, live IoU threshold sliders, outcome breakdown, semantic metrics, guided use cases, and JSON download — clearly labelled simulated sample data. Generated by `python -m src.demo_export`. |
 | **Strict Input Immutability** | `data/raw/manifest.json` stores SHA-256 digests and fails loudly if any original input file is altered or removed. |
 | **Machine-Readable Reports** | Exports both `reports/metrics.json` (nested shape-level audit) and `reports/metrics.csv` (spreadsheet-ready per-image summary). |
-| **Error Handling & Tests** | Validates malformed JSON, missing fields, invalid coordinates, malformed mask payloads, unknown providers, and unsupported shape types (`40/40` tests passing). |
+| **Error Handling & Tests** | Validates malformed JSON, missing fields, invalid coordinates, malformed mask payloads, unknown providers, and unsupported shape types (`51/51` tests passing). |
 
 ---
 
@@ -128,8 +181,18 @@ prelabel-pipeline/
 ├── requirements.txt                # Core dependency: Pillow>=10.0.0
 ├── LICENSE                         # MIT License
 ├── README.md
-├── docs/
+├── docs/                           # GitHub Pages static site (served at /prelabel-pipeline/)
+│   ├── index.html                  # Live demo page
+│   ├── .nojekyll                   # Serve static files without Jekyll processing
+│   ├── assets/
+│   │   ├── app.js                  # Demo UI, canvas viewer, interactions
+│   │   ├── pipeline.js             # Browser port of matching/outcome/semantic evaluation
+│   │   ├── demo-data.js            # Generated sample data + precomputed pairwise IoUs
+│   │   ├── styles.css              # Responsive styles (no external fonts/CDNs)
+│   │   └── samples/                # Copied sample images (scene_01–06, seg_01–04)
+│   ├── reports/                    # Copied generated dashboards + JSON/CSV reports
 │   └── screenshots/
+│       ├── live-demo.png           # GitHub Pages demo screenshot
 │       ├── dashboard.png           # Rendered dashboard screenshot
 │       ├── segmentation-dashboard.png # Rendered segmentation dashboard screenshot
 │       └── annotation-comparison.png # AI vs. human sample comparison
@@ -142,10 +205,12 @@ prelabel-pipeline/
 │   ├── metrics.py                  # IoU, greedy matching, time-saved engine (+ semantic metrics hook)
 │   ├── segmentation.py             # Mask encode/decode, mask/polygon rasterization IoU, semantic metrics
 │   ├── segmentation_data.py        # Synthetic segmentation images, truth metadata & baseline generator
-│   └── dashboard.py                # Self-contained HTML/SVG dashboard builder (+ segmentation views)
+│   ├── dashboard.py                # Self-contained HTML/SVG dashboard builder (+ segmentation views)
+│   └── demo_export.py              # Exports sample data/images/reports for the static GitHub Pages demo
 ├── tests/
 │   ├── test_pipeline.py            # 13 original unit & integration tests (unittest/pytest)
-│   └── test_segmentation.py        # 27 segmentation/mask/semantic tests (unittest/pytest)
+│   ├── test_segmentation.py        # 27 segmentation/mask/semantic tests (unittest/pytest)
+│   └── test_demo_export.py         # 11 static-demo export, parity & reproducibility tests (unittest/pytest)
 ├── data/
 │   ├── raw/                        # Read-only sample images, baseline & manifest.json
 │   ├── sample_meta/                # Synthetic metadata (mock/simulation only)
@@ -450,7 +515,7 @@ Runs cleanly with Python's built-in `unittest` (or `pytest` if installed):
 python -m unittest discover -s tests -v
 ```
 
-Test coverage (`40/40` passing: 13 original detection tests + 27 segmentation/mask/semantic tests) includes:
+Test coverage (`51/51` passing: 13 original detection tests + 27 segmentation/mask/semantic tests + 11 static-demo export tests) includes:
 - Exact rectangle IoU (identical, reversed corners, partial overlap, disjoint, zero-area degenerate)
 - Polygon and rectangle-vs-polygon rasterized IoU; polygon↔mask equivalence, mask-vs-mask shifted/disjoint/overlap IoU, large-mask scaling, and mask-vs-rectangle IoU
 - LabelMe mask validation (2 frame points required, non-empty base64 PNG, malformed base64/PNG rejected, 0/1 binary masks normalized) and mask round-trip decoding
@@ -466,6 +531,7 @@ Test coverage (`40/40` passing: 13 original detection tests + 27 segmentation/ma
 - Unsupported shape-type warnings, missing baseline warnings, and zero-baseline division guards
 - HTML escaping in dashboard output (XSS-safe filenames, warnings, and class labels)
 - Full end-to-end sample run + SHA-256 tamper detection
+- Static demo export: metadata/default schema, exact parity between embedded expectations and generated reports, sample/report counts, full pairwise IoU coverage, valid base64 mask PNGs, byte-identical report copies, deterministic rebuilds, CLI exit status, missing-input errors, and freshness of the checked-in `docs/` assets
 
 ---
 
@@ -486,6 +552,10 @@ Compare the AI-generated LabelMe JSON (`data/prelabeled/`) against the human-cor
 
 ### How is labeling time saved calculated?
 For every image that has both a manual-from-scratch baseline (`manual_baseline.json`) and a recorded AI-assisted correction time (`correction_times.json`), the pipeline computes `baseline_sec - corrected_sec`, sums paired images, and reports both absolute seconds saved and percentage reduction.
+
+### Can I try it without installing anything?
+
+Yes. Open **https://sidtyagi001.github.io/prelabel-pipeline/** to use the browser demo on the bundled synthetic sample data — adjust IoU thresholds, inspect shapes, and download live metrics JSON with no install, sign-up, or API keys. For your own images and real pre-label providers, install and run the Python pipeline locally.
 
 ### Does this tool modify my original images or annotations?
 No. Original images and baseline files stay in `data/raw/` and are never edited. Every pipeline stage writes to a separate folder and verifies SHA-256 file hashes using `data/raw/manifest.json`.
@@ -512,6 +582,7 @@ It runs the original detection/annotation pipeline into `data/` + `reports/`, th
 - **Semantic overlap precedence:** Semantic label maps are painted in annotation order, so later shapes win on overlapping pixels (matching LabelMe's topmost-shape convention). Up to 255 foreground classes are supported per image.
 - **Matching algorithm:** Uses greedy highest-IoU matching instead of Hungarian optimal assignment; results can differ slightly in densely packed overlapping same-class clusters.
 - **Static dashboard:** `reports/dashboard.html` is regenerated on demand rather than served as a live multi-user web app with review queues.
+- **Static browser demo limits:** The GitHub Pages demo replays bundled synthetic sample data and precomputed pairwise IoUs; it does not upload images, run a pre-label model, launch LabelMe, or save annotation edits. Rebuild it with `python -m src.demo_export` after changing sample data or reports. Use the installed pipeline for real datasets.
 - **Manifest protection level:** SHA-256 verification detects accidental edits during pipeline runs; it does not modify OS-level file permissions.
 
 ---

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-Label Pipeline — Live Browser Demo</title>
+  <meta name="description" content="Try the Pre-Label Pipeline in your browser: compare AI pre-labels against human corrections for object detection and segmentation, tune IoU thresholds, and inspect quality and time-saved metrics. Uses built-in simulated sample data — no install or API keys." />
+  <meta name="theme-color" content="#111b22" />
+  <meta property="og:title" content="Pre-Label Pipeline — Live Browser Demo" />
+  <meta property="og:description" content="Interactive demo of AI pre-labeling evaluation for detection and segmentation. Runs entirely in your browser with simulated sample data." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111b22'/%3E%3Cpath d='M9 23V9h6.2c3 0 5 1.8 5 4.5S18.2 18 15.2 18H12v5H9zm3-7.8h2.8c1.4 0 2.3-.7 2.3-1.7 0-1.1-.9-1.7-2.3-1.7H12v3.4z' fill='%238de3d8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body id="top">
+  <a class="skip-link" href="#playground">Skip to live playground</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Pre-Label Pipeline home">
+        <span class="brand-mark" aria-hidden="true">PL</span>
+        <span>prelabel-pipeline</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#playground">Live demo</a>
+        <a href="#use-cases">Use cases</a>
+        <a href="#reports">Reports</a>
+        <a href="#compare">Demo vs. installed</a>
+        <a href="#install">Install</a>
+        <a class="nav-github" href="https://github.com/Sidtyagi001/prelabel-pipeline" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div>
+          <p class="eyebrow">Live browser demo · GitHub Pages</p>
+          <h1 id="hero-title">See how much your <em>pre-labels</em> actually help.</h1>
+          <p class="hero-lead">
+            Pre-Label Pipeline measures AI pre-labeling quality and annotation time saved for
+            object detection and segmentation. This page runs the evaluation logic in your browser
+            on the repository's real sample outputs — no install, sign-up, or API keys.
+          </p>
+          <div class="hero-badges">
+            <span class="badge badge-sample">Simulated sample data</span>
+            <span class="badge">Runs 100% in your browser</span>
+            <span class="badge">Detection + segmentation</span>
+            <span class="badge">MIT licensed</span>
+          </div>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#playground">Open live playground ↓</a>
+            <a class="btn btn-ghost-light" href="https://github.com/Sidtyagi001/prelabel-pipeline" target="_blank" rel="noopener">View source on GitHub ↗</a>
+          </div>
+          <p class="hero-note">No images are uploaded. Everything on this page loads from static files in this repo.</p>
+        </div>
+
+        <aside class="hero-card" aria-label="Pipeline overview">
+          <div class="hero-card-title"><span>The pipeline</span><span>offline · reproducible</span></div>
+          <div class="hero-flow">
+            <div class="flow-step">
+              <span class="flow-num">01</span>
+              <div><strong>Raw images stay read-only</strong><span>Locked with a SHA-256 manifest</span></div>
+            </div>
+            <div class="flow-step">
+              <span class="flow-num">02</span>
+              <div><strong>AI pre-labels → LabelMe JSON</strong><span>Rectangles, polygons &amp; base64 PNG masks</span></div>
+            </div>
+            <div class="flow-step">
+              <span class="flow-num">03</span>
+              <div><strong>Human correction</strong><span>labelme GUI with wall-clock timing (or simulated)</span></div>
+            </div>
+            <div class="flow-step">
+              <span class="flow-num">04</span>
+              <div><strong>Metrics + offline dashboards</strong><span>IoU, outcomes, mIoU / Dice, time saved</span></div>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><strong>2</strong><span>sample tasks</span></div>
+            <div class="hero-stat"><strong>10</strong><span>synthetic scenes</span></div>
+            <div class="hero-stat"><strong>51</strong><span>passing tests</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="playground" aria-labelledby="playground-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Try it live</p>
+          <h2 id="playground-title">Inspect pre-labels, corrections &amp; metrics</h2>
+          <p>
+            Pick a task, choose an image, and tune the IoU thresholds. Metrics recompute instantly
+            using the same matching and outcome rules as <code>src/metrics.py</code>. Hover or tap
+            shapes on the image to see what the AI proposed versus what the human kept.
+          </p>
+        </div>
+
+        <div class="playground" id="demo-app">
+          <noscript>
+            <div class="error-banner">Enable JavaScript to use the interactive demo. The generated report dashboards linked below still work without JavaScript.</div>
+          </noscript>
+
+          <div class="demo-banner">
+            <span class="badge badge-sample">Simulated sample data</span>
+            <p id="task-description"><strong>Loading demo data…</strong></p>
+          </div>
+
+          <section class="panel controls-panel" aria-label="Demo controls">
+            <div>
+              <div class="control-label"><span>Task</span></div>
+              <div class="task-tabs" role="tablist" aria-label="Task">
+                <button type="button" class="task-tab is-active" role="tab" aria-selected="true" data-task="detection">
+                  <span class="dot" aria-hidden="true"></span>Detection &amp; annotation
+                </button>
+                <button type="button" class="task-tab" role="tab" aria-selected="false" data-task="segmentation">
+                  <span class="dot" aria-hidden="true"></span>Segmentation
+                </button>
+              </div>
+            </div>
+
+            <div class="thresholds">
+              <div class="slider-row">
+                <label class="control-label" for="iou-threshold">
+                  <span>Match threshold (IoU)</span>
+                  <output id="iou-output" for="iou-threshold">0.50</output>
+                </label>
+                <input id="iou-threshold" type="range" min="0.10" max="0.95" step="0.05" value="0.50" />
+                <div class="slider-hint"><span>0.10 lenient</span><span>0.95 strict</span></div>
+              </div>
+              <div class="slider-row">
+                <label class="control-label" for="accept-iou-threshold">
+                  <span>Accept threshold (IoU)</span>
+                  <output id="accept-output" for="accept-iou-threshold">0.90</output>
+                </label>
+                <input id="accept-iou-threshold" type="range" min="0.10" max="1.00" step="0.05" value="0.90" />
+                <div class="slider-hint"><span>must be ≥ match threshold</span><span>1.00 exact</span></div>
+              </div>
+            </div>
+
+            <div class="threshold-actions">
+              <button type="button" class="btn-tiny" id="reset-thresholds">Reset to defaults</button>
+              <button type="button" class="btn-tiny" id="threshold-strict">Strict 0.85 / 0.95</button>
+              <button type="button" class="btn-tiny" id="threshold-lenient">Lenient 0.30 / 0.70</button>
+            </div>
+          </section>
+
+          <div class="error-banner" id="threshold-error" role="alert" hidden></div>
+
+          <div class="preset-row" aria-label="Quick scenarios">
+            <span class="label">Scenarios</span>
+            <button type="button" class="chip-btn scenario-chip" data-usecase="fp">False positive</button>
+            <button type="button" class="chip-btn scenario-chip" data-usecase="missed">Missed object</button>
+            <button type="button" class="chip-btn scenario-chip" data-usecase="mask-qa">Mask boundary drift</button>
+            <button type="button" class="chip-btn scenario-chip" data-usecase="class-confusion">Class mix-up</button>
+            <button type="button" class="chip-btn scenario-chip" data-usecase="time">Time saved</button>
+            <button type="button" class="chip-btn scenario-chip" data-usecase="thresholds">Strict thresholds</button>
+          </div>
+
+          <section class="kpi-grid" id="kpi-grid" aria-label="Dataset metrics"></section>
+
+          <div class="status-line">
+            <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+            <span id="status-text">Loading…</span>
+            <code id="cli-command"></code>
+            <button type="button" class="btn-tiny" id="copy-cli">Copy CLI</button>
+          </div>
+
+          <div class="workspace">
+            <section class="panel viewer-panel" aria-label="Image viewer">
+              <div class="viewer-head">
+                <div class="viewer-title">
+                  <h3 id="image-title">Image</h3>
+                  <span class="file-chip" id="image-file-chip">—</span>
+                </div>
+                <div class="mode-tabs" role="tablist" aria-label="Overlay display mode">
+                  <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-mode="overlay">Overlay</button>
+                  <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="ai">AI only</button>
+                  <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="human">Human only</button>
+                </div>
+              </div>
+              <div class="canvas-wrap" id="canvas-wrap">
+                <canvas id="viewer-canvas" width="1280" height="960" role="img" aria-label="Annotation overlay preview"></canvas>
+                <div class="canvas-help" id="canvas-help">Hover or tap a shape · click to pin its outcome</div>
+                <div class="canvas-tooltip" id="canvas-tooltip" hidden></div>
+              </div>
+              <div class="viewer-legend" id="viewer-legend">
+                <span class="legend-key"><span class="swatch-line is-ai"></span>AI pre-label (dashed)</span>
+                <span class="legend-key"><span class="swatch-line"></span>Human correction (solid)</span>
+                <span class="legend-key"><span class="swatch-box"></span>Filled mask / polygon</span>
+              </div>
+              <div class="thumb-strip" id="thumb-strip" aria-label="Choose an image"></div>
+            </section>
+
+            <aside class="panel outcomes-panel" aria-label="Shape outcomes for selected image">
+              <h3 id="outcomes-title">Shapes in this image</h3>
+              <p class="outcomes-sub" id="outcomes-sub"></p>
+              <div class="outcome-list" id="outcome-list"></div>
+              <div class="time-pair" id="time-pair"></div>
+            </aside>
+          </div>
+
+          <section class="panel semantic-panel" id="semantic-panel" aria-label="Semantic segmentation metrics">
+            <div class="semantic-grid">
+              <div>
+                <h3>Pixel-level semantic segmentation</h3>
+                <p class="sub">Computed by the Python engine in <code>src/segmentation.py</code> from the sample polygon + mask annotations. Scene metrics follow the selected image; batch metrics combine all scenes. Instance threshold sliders above do not change these pixel metrics.</p>
+                <div class="scene-semantic" id="scene-semantic" aria-live="polite"></div>
+                <div class="semantic-stats" id="semantic-stats"></div>
+              </div>
+              <div>
+                <h3>Per-class semantic metrics</h3>
+                <p class="sub">Micro-aggregated across the 4 segmentation scenes.</p>
+                <div class="table-wrap">
+                  <table class="data compact">
+                    <thead>
+                      <tr>
+                        <th>Class</th>
+                        <th class="num">IoU</th>
+                        <th class="num">Dice</th>
+                        <th class="num">Precision</th>
+                        <th class="num">Recall</th>
+                        <th class="num">GT px</th>
+                        <th class="num">Pred px</th>
+                      </tr>
+                    </thead>
+                    <tbody id="semantic-class-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel dataset-panel" aria-label="Dataset breakdown">
+            <div class="dataset-head">
+              <h3 id="dataset-title">Dataset breakdown</h3>
+              <div class="dataset-actions">
+                <button type="button" class="btn-tiny" id="download-json">Download current metrics JSON</button>
+                <a class="btn-tiny" href="reports/detection-metrics.json" target="_blank" rel="noopener" id="source-report-link">Source report JSON ↗</a>
+              </div>
+            </div>
+            <div class="outcome-bar" id="outcome-bar" role="img" aria-label="Shape outcome distribution"></div>
+            <div class="outcome-key" id="outcome-key"></div>
+            <div class="table-wrap">
+              <table class="data" id="per-image-table">
+                <thead id="per-image-head"></thead>
+                <tbody id="per-image-body"></tbody>
+                <tfoot id="per-image-foot"></tfoot>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="use-cases" aria-labelledby="use-cases-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Use cases</p>
+          <h2 id="use-cases-title">Realistic review scenarios you can try</h2>
+          <p>
+            Each button loads the relevant task, image, and thresholds into the playground above.
+            The scenes contain deliberately injected model errors so you can see how each metric reacts.
+          </p>
+        </div>
+
+        <div class="usecase-grid">
+          <article class="usecase-card">
+            <div class="uc-top">
+              <h3>QA a detection batch before handoff</h3>
+              <span class="badge badge-neutral">Detection</span>
+            </div>
+            <p>Spot edited boxes, a relabeled object, and a hallucinated false positive in <code>scene_03.png</code>, then see how tightening thresholds changes what counts as accepted.</p>
+            <div class="uc-hint">Try it: scene_03.png · defaults 0.50 / 0.90</div>
+            <button type="button" class="btn btn-secondary btn-small" data-usecase="fp">Try this scenario</button>
+          </article>
+
+          <article class="usecase-card">
+            <div class="uc-top">
+              <h3>Find missed objects (false negatives)</h3>
+              <span class="badge badge-neutral">Detection</span>
+            </div>
+            <p>Open <code>scene_02.png</code> to see shapes the model missed but the human added — the <em>Added</em> outcome — and how recall gaps stay invisible in a pure time-saved view.</p>
+            <div class="uc-hint">Try it: scene_02.png · Added = 1</div>
+            <button type="button" class="btn btn-secondary btn-small" data-usecase="missed">Try this scenario</button>
+          </article>
+
+          <article class="usecase-card">
+            <div class="uc-top">
+              <h3>Review mask boundary drift</h3>
+              <span class="badge badge-seg">Segmentation</span>
+            </div>
+            <p>In <code>seg_03.png</code> one LabelMe mask is shifted downward and a hallucinated person mask was added. Compare the edited mask, rejected false positive, and semantic mIoU drop.</p>
+            <div class="uc-hint">Try it: seg_03.png · polygon + mask shapes</div>
+            <button type="button" class="btn btn-secondary btn-small" data-usecase="mask-qa">Try this scenario</button>
+          </article>
+
+          <article class="usecase-card">
+            <div class="uc-top">
+              <h3>Audit a class mix-up in segmentation</h3>
+              <span class="badge badge-seg">Segmentation</span>
+            </div>
+            <p>In <code>seg_02.png</code> a tree is mislabeled as a person and a car is missed. Instance mean IoU still reads 1.000, while the selected-scene semantic mIoU drops to 0.319 (batch mIoU: 0.743) — a clear example of why pixel metrics matter.</p>
+            <div class="uc-hint">Try it: seg_02.png · scene mIoU 0.319</div>
+            <button type="button" class="btn btn-secondary btn-small" data-usecase="class-confusion">Try this scenario</button>
+          </article>
+
+          <article class="usecase-card">
+            <div class="uc-top">
+              <h3>Measure annotation ROI</h3>
+              <span class="badge badge-neutral">Times &amp; effort</span>
+            </div>
+            <p>Compare the simulated manual-from-scratch baseline against AI-assisted correction time in the Time Saved KPI and per-image table. All timing values are sample data, not live measurements.</p>
+            <div class="uc-hint">Try it: seg_01.png · 83.2% faster in sample data</div>
+            <button type="button" class="btn btn-secondary btn-small" data-usecase="time">Try this scenario</button>
+          </article>
+
+          <article class="usecase-card">
+            <div class="uc-top">
+              <h3>Balance review budget vs. strictness</h3>
+              <span class="badge badge-neutral">Thresholds</span>
+            </div>
+            <p>Load strict thresholds (0.85 match / 0.95 accept) on <code>scene_06.png</code> and watch borderline shapes move from <em>Accepted</em> to <em>Edited</em> or <em>Rejected</em> without changing the underlying predictions.</p>
+            <div class="uc-hint">Try it: strict thresholds on scene_06.png</div>
+            <button type="button" class="btn btn-secondary btn-small" data-usecase="thresholds">Try this scenario</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="reports" aria-labelledby="reports-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Real pipeline outputs</p>
+          <h2 id="reports-title">Generated reports from the installed CLI</h2>
+          <p>
+            These files are copied straight from <code>reports/</code> and were produced by
+            <code>python run_pipeline.py --task both</code> — identical to opening the local HTML files.
+          </p>
+        </div>
+        <div class="report-grid">
+          <a class="report-card" href="reports/detection-dashboard.html" target="_blank" rel="noopener">
+            <span class="kicker">Offline HTML dashboard</span>
+            <strong>Detection dashboard ↗</strong>
+            <span class="desc">KPI cards, outcome breakdown, acceptance/IoU charts, baseline vs. AI timing, and per-image table.</span>
+            <span class="go">Open detection-dashboard.html →</span>
+          </a>
+          <a class="report-card" href="reports/segmentation-dashboard.html" target="_blank" rel="noopener">
+            <span class="kicker">Offline HTML dashboard</span>
+            <strong>Segmentation dashboard ↗</strong>
+            <span class="desc">Everything in the detection dashboard plus semantic KPI cards, mIoU/Dice chart, and per-class pixel metrics.</span>
+            <span class="go">Open segmentation-dashboard.html →</span>
+          </a>
+          <a class="report-card" href="reports/detection-metrics.json" target="_blank" rel="noopener">
+            <span class="kicker">JSON · CSV</span>
+            <strong>Detection metrics ↗</strong>
+            <span class="desc">Nested per-image and per-shape metrics. Also available as <a href="reports/detection-metrics.csv">detection-metrics.csv</a>.</span>
+            <span class="go">Open detection-metrics.json →</span>
+          </a>
+          <a class="report-card" href="reports/segmentation-metrics.json" target="_blank" rel="noopener">
+            <span class="kicker">JSON · CSV</span>
+            <strong>Segmentation metrics ↗</strong>
+            <span class="desc">Instance + semantic results including mIoU, Dice, pixel accuracy, and per-class stats. Also available as <a href="reports/segmentation-metrics.csv">segmentation-metrics.csv</a>.</span>
+            <span class="go">Open segmentation-metrics.json →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compare" aria-labelledby="compare-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Honest boundaries</p>
+          <h2 id="compare-title">What this demo does vs. the installed pipeline</h2>
+          <p>
+            The browser demo reuses the repository's real sample data and generated reports. It is
+            not a replacement for running the Python package on your own images.
+          </p>
+        </div>
+        <div class="compare-wrap">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th scope="col">Area</th>
+                <th scope="col">Live browser demo (this page)</th>
+                <th scope="col">Installed pipeline (Python CLI / library)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Input data</td>
+                <td>Built-in synthetic sample scenes and sample LabelMe JSONs from this repo. <strong>Simulated</strong>, not uploaded imagery.</td>
+                <td>Your images and LabelMe JSON files under <code>data/raw/</code>, <code>prelabeled/</code>, and <code>corrected/</code>.</td>
+              </tr>
+              <tr>
+                <td>Pre-labeling model</td>
+                <td>Outputs already produced by the deterministic <code>mock</code> and <code>mock-seg</code> providers, bundled as static data.</td>
+                <td><code>mock</code> / <code>mock-seg</code> for offline samples, or your own <code>PrelabelProvider</code> (YOLO, GroundingDINO, SAM, etc.).</td>
+              </tr>
+              <tr>
+                <td>Human correction</td>
+                <td>Simulated corrections from the sample run. Clearly labelled as simulated; no editing is saved.</td>
+                <td><code>labelme</code> GUI with real wall-clock timing per image, or <code>--simulate-human</code> for headless/CI runs.</td>
+              </tr>
+              <tr>
+                <td>Evaluation logic</td>
+                <td>Browser port of greedy matching, outcome classification, and time aggregation from <code>src/metrics.py</code>. Pairwise shape IoUs were precomputed by the real Python engine, so default results match the CLI reports exactly.</td>
+                <td>Full Python engine in <code>src/metrics.py</code> and <code>src/segmentation.py</code> for any shapes, images, and thresholds, including mask/polygon rasterization at evaluation time.</td>
+              </tr>
+              <tr>
+                <td>Threshold tuning</td>
+                <td>Sliders recompute outcomes and KPIs live from precomputed pairwise IoUs (defaults 0.50 match / 0.90 accept).</td>
+                <td>Pass <code>--iou-threshold</code> and <code>--accept-iou-threshold</code> to <code>python -m src.metrics</code> or <code>run_pipeline.py</code>.</td>
+              </tr>
+              <tr>
+                <td>Semantic metrics</td>
+                <td>Pixel-level segmentation metrics computed in Python and embedded in the demo data; shown for the sample batch.</td>
+                <td>Computed for every image in your dataset when <code>--task segmentation</code> (or <code>include_segmentation=True</code>) is used.</td>
+              </tr>
+              <tr>
+                <td>Outputs &amp; safety</td>
+                <td>Interactive canvas, threshold explorer, downloadable current-results JSON, and links to the real generated HTML/JSON/CSV reports. Nothing leaves your browser.</td>
+                <td><code>metrics.json</code>, <code>metrics.csv</code>, offline HTML dashboard, and SHA-256 manifest verification that raw inputs never change.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Run it on your data</p>
+          <h2 id="install-title">Install &amp; run the full pipeline locally</h2>
+          <p>
+            Requirements: Python 3.10+ and Pillow for the core pipeline. <code>labelme</code> is
+            optional for interactive GUI correction; <code>pytest</code> is optional for tests.
+          </p>
+        </div>
+        <div class="install-grid">
+          <div class="code-card">
+            <div class="code-card-head">
+              <span>Terminal · quick start</span>
+              <button type="button" class="btn-tiny" id="copy-install">Copy commands</button>
+            </div>
+            <pre id="install-commands"><code>git clone https://github.com/Sidtyagi001/prelabel-pipeline.git
+cd prelabel-pipeline
+pip install -r requirements.txt
+
+# Detection + segmentation sample workflows
+python run_pipeline.py --task both
+
+# Optional: try your own thresholds
+python run_pipeline.py --task segmentation \
+  --iou-threshold 0.50 --accept-iou-threshold 0.90
+
+# Optional: run the test suite
+python -m pytest</code></pre>
+          </div>
+          <div class="install-notes">
+            <div class="note-card">
+              <h3>What you get locally</h3>
+              <ul>
+                <li><code>reports/dashboard.html</code> and <code>reports/metrics.json|.csv</code></li>
+                <li><code>reports/segmentation/dashboard.html</code> and its JSON/CSV metrics</li>
+                <li>Mask + polygon pre-labeling with LabelMe-compatible JSON</li>
+                <li>Read-only raw folders verified by SHA-256 manifest</li>
+              </ul>
+            </div>
+            <div class="note-card">
+              <h3>Interactive GUI correction</h3>
+              <p>Install <code>labelme</code> and run <code>python run_pipeline.py --interactive</code> (add <code>--task segmentation</code> for polygon/mask scenes). Closing the labelme window records real review time per image.</p>
+            </div>
+            <div class="note-card">
+              <h3>Links</h3>
+              <p>
+                <a href="https://github.com/Sidtyagi001/prelabel-pipeline" target="_blank" rel="noopener">github.com/Sidtyagi001/prelabel-pipeline ↗</a><br />
+                <a href="https://github.com/Sidtyagi001/prelabel-pipeline#readme" target="_blank" rel="noopener">Full README &amp; usage guide ↗</a><br />
+                <a href="https://github.com/Sidtyagi001/prelabel-pipeline/issues" target="_blank" rel="noopener">Report an issue ↗</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Pre-Label Pipeline · MIT License · Static demo runs entirely on GitHub Pages</span>
+      <div class="footer-links">
+        <a href="#playground">Live demo</a>
+        <a href="#use-cases">Use cases</a>
+        <a href="#compare">Demo vs. installed</a>
+        <a href="https://github.com/Sidtyagi001/prelabel-pipeline" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/demo-data.js" defer></script>
+  <script src="assets/pipeline.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
