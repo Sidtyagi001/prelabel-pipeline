@@ -34,7 +34,23 @@ SIMULATED_CORRECTION_SECONDS: dict[str, float] = {
     "scene_04.png": 29.0,
     "scene_05.png": 14.0,
     "scene_06.png": 23.5,
+    "seg_01.png": 18.5,
+    "seg_02.png": 32.0,
+    "seg_03.png": 41.0,
+    "seg_04.png": 24.0,
 }
+
+
+def _shape_from_truth_object(obj: dict[str, Any], description: str) -> dict[str, Any]:
+    """Build a human LabelMe shape from a synthetic truth object (including masks)."""
+    shape_type = obj["shape_type"]
+    return make_labelme_shape(
+        obj["label"],
+        shape_type,
+        obj["points"],
+        description,
+        mask=obj.get("mask") if shape_type == "mask" else None,
+    )
 
 
 def _copy_prelabels_to_corrected(
@@ -106,13 +122,18 @@ def simulate_human_corrections(
         meta = truth_images[image_name]
 
         human_shapes = [
-            make_labelme_shape(obj["label"], obj["shape_type"], obj["points"], "human:verified")
-            for obj in meta["objects"]
+            _shape_from_truth_object(obj, "human:verified") for obj in meta["objects"]
         ]
         # Keep realistic minor 1-2px variance on one scene's shape so IoU isn't artificially all 1.0
         if image_name == "scene_01.png" and human_shapes:
             p = human_shapes[0]["points"]
             human_shapes[0]["points"] = [[p[0][0] + 1, p[0][1] + 1], [p[1][0] - 1, p[1][1] - 1]]
+        if image_name == "seg_01.png" and human_shapes:
+            first_shape = human_shapes[0]
+            if first_shape["shape_type"] in {"rectangle", "polygon"}:
+                first_shape["points"] = [
+                    [p[0] + 1, p[1] + 1] for p in first_shape["points"]
+                ]
 
         corrected_doc = make_labelme_doc(
             image_path=doc["imagePath"],
@@ -216,6 +237,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--data-dir", type=Path, default=Path("data"), help="Root data directory.")
     parser.add_argument(
+        "--task",
+        choices=("detection", "segmentation"),
+        default="detection",
+        help="Task whose sample truth file is used for --simulate-human (default: detection).",
+    )
+    parser.add_argument(
         "--simulate-human",
         action="store_true",
         help="Generate simulated human corrections from sample metadata instead of opening GUI.",
@@ -225,12 +252,28 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Overwrite existing working JSONs in data/corrected/.",
     )
+    parser.add_argument("--raw-dir", type=Path, default=None, help="Override raw image directory.")
+    parser.add_argument(
+        "--prelabeled-dir", type=Path, default=None, help="Override prelabeled JSON directory."
+    )
+    parser.add_argument(
+        "--corrected-dir", type=Path, default=None, help="Override corrected JSON directory."
+    )
+    parser.add_argument(
+        "--truth",
+        type=Path,
+        default=None,
+        help="Override synthetic truth metadata JSON for --simulate-human.",
+    )
     args = parser.parse_args(argv)
 
-    raw_dir = args.data_dir / "raw"
-    prelabeled_dir = args.data_dir / "prelabeled"
-    corrected_dir = args.data_dir / "corrected"
-    truth_path = args.data_dir / "sample_meta" / "synthetic_truth.json"
+    raw_dir = args.raw_dir or (args.data_dir / "raw")
+    prelabeled_dir = args.prelabeled_dir or (args.data_dir / "prelabeled")
+    corrected_dir = args.corrected_dir or (args.data_dir / "corrected")
+    truth_filename = (
+        "segmentation_truth.json" if args.task == "segmentation" else "synthetic_truth.json"
+    )
+    truth_path = args.truth or (args.data_dir / "sample_meta" / truth_filename)
 
     if args.simulate_human:
         result = simulate_human_corrections(

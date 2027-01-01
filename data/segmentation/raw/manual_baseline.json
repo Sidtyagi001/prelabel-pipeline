@@ -1,0 +1,10 @@
+{
+  "unit": "seconds",
+  "description": "Simulated manual-from-scratch baseline segmentation time per image.",
+  "images": {
+    "seg_01.png": 110.0,
+    "seg_02.png": 95.0,
+    "seg_03.png": 120.0,
+    "seg_04.png": 105.0
+  }
+}

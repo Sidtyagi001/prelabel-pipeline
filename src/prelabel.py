@@ -24,6 +24,7 @@ from .io_utils import (
     verify_manifest,
     write_json,
 )
+from .segmentation import make_mask_shape_from_polygon, shift_mask_shape
 
 IMAGE_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg", ".bmp", ".webp"})
 
@@ -135,13 +136,123 @@ class MockVisionProvider(PrelabelProvider):
         return shapes
 
 
-def build_provider(provider_name: str, data_dir: Path) -> PrelabelProvider:
+class MockSegmentationProvider(PrelabelProvider):
+    """Deterministic offline segmentation provider (polygon + LabelMe mask shapes).
+
+    Reads synthetic segmentation truth from ``sample_meta/segmentation_truth.json``
+    and injects realistic model errors: boundary shifts, a missed instance, a
+    mislabeled instance, and a hallucinated false-positive mask.
+    """
+
+    name = "mock-seg"
+
+    def __init__(self, truth_path: Path) -> None:
+        self.truth_path = truth_path
+        payload = load_json(truth_path)
+        if not isinstance(payload, dict) or not isinstance(payload.get("images"), dict):
+            raise PipelineError(f"Invalid segmentation synthetic truth file: {truth_path}")
+        self._truth: dict[str, Any] = payload["images"]
+
+    @staticmethod
+    def _shape_from_object(
+        obj: dict[str, Any],
+        *,
+        label: str | None = None,
+        points: list[list[float]] | None = None,
+        description: str = "mock:auto",
+    ) -> dict[str, Any]:
+        shape_type = obj["shape_type"]
+        pts = points if points is not None else obj["points"]
+        return make_labelme_shape(
+            label if label is not None else obj["label"],
+            shape_type,
+            pts,
+            description,
+            mask=obj.get("mask") if shape_type == "mask" else None,
+        )
+
+    def predict(self, image_path: Path, width: int, height: int) -> list[dict[str, Any]]:
+        filename = image_path.name
+        if filename not in self._truth:
+            raise PipelineError(
+                f"Mock segmentation provider has no sample metadata for '{filename}' in {self.truth_path}."
+            )
+        objects = self._truth[filename]["objects"]
+        shapes: list[dict[str, Any]] = []
+
+        if filename == "seg_01.png":
+            # 1 slightly shifted car polygon (edited), the rest exact
+            for idx, obj in enumerate(objects):
+                if idx == 2:
+                    pts = [[p[0] + 8, p[1] + 6] for p in obj["points"]]
+                    shapes.append(self._shape_from_object(obj, points=pts))
+                else:
+                    shapes.append(self._shape_from_object(obj))
+
+        elif filename == "seg_02.png":
+            # 1 missed car (FN), 1 tree mislabeled as person (relabeled), rest exact
+            for idx, obj in enumerate(objects):
+                if idx == 2:
+                    continue  # simulated false negative
+                if idx == 1:
+                    shapes.append(self._shape_from_object(obj, label="person"))
+                else:
+                    shapes.append(self._shape_from_object(obj))
+
+        elif filename == "seg_03.png":
+            # 1 shifted mask instance (edited) + 1 hallucinated false-positive mask
+            for idx, obj in enumerate(objects):
+                shape = self._shape_from_object(obj)
+                if idx == 2:
+                    shape = shift_mask_shape(shape, 0, 12)
+                shapes.append(shape)
+            fp_points = [[40, 60], [105, 52], [125, 110], [92, 165], [36, 128]]
+            shapes.append(
+                make_mask_shape_from_polygon(
+                    "person", fp_points, description="mock:false_positive"
+                )
+            )
+
+        elif filename == "seg_04.png":
+            # 1 shifted tree polygon (edited), the rest exact
+            for idx, obj in enumerate(objects):
+                if idx == 1:
+                    pts = [[p[0] - 6, p[1] + 4] for p in obj["points"]]
+                    shapes.append(self._shape_from_object(obj, points=pts))
+                else:
+                    shapes.append(self._shape_from_object(obj))
+        else:
+            for obj in objects:
+                shapes.append(self._shape_from_object(obj))
+
+        # Clamp vector coordinates inside image bounds; masks keep their own frame.
+        for shape in shapes:
+            if shape["shape_type"] == "mask":
+                continue
+            shape["points"] = [
+                [
+                    round(max(0.0, min(float(width - 1), float(x))), 2),
+                    round(max(0.0, min(float(height - 1), float(y))), 2),
+                ]
+                for x, y in shape["points"]
+            ]
+        return shapes
+
+
+def build_provider(
+    provider_name: str,
+    data_dir: Path,
+    task: str = "detection",
+) -> PrelabelProvider:
     """Instantiate a registered pre-labeling provider by name."""
     normalized = provider_name.strip().lower()
+    normalized_task = task.strip().lower()
+    if normalized == "mock-seg" or (normalized == "mock" and normalized_task == "segmentation"):
+        return MockSegmentationProvider(data_dir / "sample_meta" / "segmentation_truth.json")
     if normalized == "mock":
         return MockVisionProvider(data_dir / "sample_meta" / "synthetic_truth.json")
     raise PipelineError(
-        f"Unknown pre-label provider '{provider_name}'. Available providers: mock"
+        f"Unknown pre-label provider '{provider_name}'. Available providers: mock, mock-seg"
     )
 
 
@@ -196,13 +307,19 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Pre-label raw images into LabelMe JSON format.")
     parser.add_argument("--data-dir", type=Path, default=Path("data"), help="Root data directory.")
     parser.add_argument("--provider", default="mock", help="Pre-label provider name (default: mock).")
+    parser.add_argument(
+        "--task",
+        choices=("detection", "segmentation"),
+        default="detection",
+        help="Pre-labeling task; 'segmentation' maps the mock provider to segmentation truth.",
+    )
     parser.add_argument("--raw-dir", type=Path, default=None, help="Override raw image directory.")
     parser.add_argument("--out-dir", type=Path, default=None, help="Override prelabeled JSON directory.")
     args = parser.parse_args(argv)
 
     raw_dir = args.raw_dir or (args.data_dir / "raw")
     out_dir = args.out_dir or (args.data_dir / "prelabeled")
-    provider = build_provider(args.provider, args.data_dir)
+    provider = build_provider(args.provider, args.data_dir, task=args.task)
     result = prelabel_directory(raw_dir, out_dir, provider)
     print(
         f"Pre-labeled {result['images_processed']} images "

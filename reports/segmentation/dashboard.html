@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pre-Labeling Pipeline Dashboard</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #15803d;
+      --blue: #0284c7;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-start; gap: 12px; margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--text); }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .badge-sample { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-live { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-seg { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; margin-left: 6px; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px;
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 2rem; font-weight: 700; margin: 6px 0 2px; letter-spacing: -0.03em; }
+    .kpi-sub { font-size: 0.84rem; color: var(--muted); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    }
+    .card-warn { border-color: #fcd34d; background: #fffbeb; }
+    .card-warn ul { margin: 0; padding-left: 20px; font-size: 0.9rem; color: #78350f; }
+    .chart-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;
+    }
+    .svg-wide { width: 100%; height: auto; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 0.84rem; color: #334155; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .table-wrap { overflow-x: auto; }
+    table.compact th, table.compact td { padding: 8px 4px; font-size: 11.5px; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { font-weight: 600; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr:last-child td { border-bottom: none; }
+    .pos { color: var(--green); font-weight: 600; }
+    .neg { color: var(--red); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 0.88rem; margin: 0; }
+    .defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; font-size: 0.85rem; color: #334155; }
+    .defs strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Pre-Labeling Quality &amp; Efficiency Dashboard</h1>
+        <p class="subtitle">AI pre-labels vs. human-corrected LabelMe annotations across 4 images (4 with paired timing)</p>
+      </div>
+      <div><span class="badge badge-sample">Sample / Simulated Data</span><span class="badge badge-seg">Segmentation + Instance</span></div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Acceptance Rate</div>
+        <div class="kpi-value" style="color: var(--green);">70.6%</div>
+        <div class="kpi-sub">12 of 17 AI shapes accepted (IoU &ge; 90%)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Match Rate (Kept)</div>
+        <div class="kpi-value" style="color: var(--blue);">88.2%</div>
+        <div class="kpi-sub">15 of 17 kept same-label (IoU &ge; 50%)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Mean IoU (AI vs Human)</div>
+        <div class="kpi-value">0.958</div>
+        <div class="kpi-sub">Matched same-label shapes (incl. relabels: 0.960)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Time Saved</div>
+        <div class="kpi-value" style="color: var(--teal);">73.1%</div>
+        <div class="kpi-sub">314.5s saved vs 430.0s baseline</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Semantic mIoU</div>
+        <div class="kpi-value" style="color: #7c3aed;">0.743</div>
+        <div class="kpi-sub">Mean per-class pixel IoU over 4 foreground classes</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Mean Dice (F1)</div>
+        <div class="kpi-value" style="color: var(--teal);">0.843</div>
+        <div class="kpi-sub">Frequency-weighted IoU: 0.856</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Pixel Accuracy</div>
+        <div class="kpi-value" style="color: var(--blue);">94.8%</div>
+        <div class="kpi-sub">1,164,699 of 1,228,800 pixels match human labels</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Shape Outcome Breakdown</h2>
+      <svg viewBox="0 0 720 34" class="svg-wide" role="img" aria-label="Shape outcome breakdown"><clipPath id="outcome-clip"><rect x="0" y="0" width="720" height="34" rx="8"/></clipPath><g clip-path="url(#outcome-clip)"><rect x="0.0" y="0" width="480.0" height="34" fill="#15803d"><title>Accepted: 12 (66.7%)</title></rect><text x="240.0" y="22" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600">12</text><rect x="480.0" y="0" width="120.0" height="34" fill="#0284c7"><title>Edited: 3 (16.7%)</title></rect><text x="540.0" y="22" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600">3</text><rect x="600.0" y="0" width="40.0" height="34" fill="#d97706"><title>Relabeled: 1 (5.6%)</title></rect><text x="620.0" y="22" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600">1</text><rect x="640.0" y="0" width="40.0" height="34" fill="#dc2626"><title>Rejected (FP): 1 (5.6%)</title></rect><text x="660.0" y="22" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600">1</text><rect x="680.0" y="0" width="40.0" height="34" fill="#7c3aed"><title>Added (FN): 1 (5.6%)</title></rect><text x="700.0" y="22" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600">1</text></g></svg><div class="legend"><span class="legend-item"><span class="swatch" style="background:#15803d"></span>Accepted: <strong>12</strong></span><span class="legend-item"><span class="swatch" style="background:#0284c7"></span>Edited: <strong>3</strong></span><span class="legend-item"><span class="swatch" style="background:#d97706"></span>Relabeled: <strong>1</strong></span><span class="legend-item"><span class="swatch" style="background:#dc2626"></span>Rejected (FP): <strong>1</strong></span><span class="legend-item"><span class="swatch" style="background:#7c3aed"></span>Added (FN): <strong>1</strong></span></div>
+    </section>
+
+    <div class="chart-grid">
+      <section class="card">
+        <h2>Acceptance Rate &amp; Mean IoU by Image</h2>
+        <svg viewBox="0 0 706 258" class="svg-wide" role="img" aria-label="Acceptance rate and mean IoU per image"><line x1="46" y1="212.0" x2="686" y2="212.0" stroke="#e2e8f0" stroke-width="1"/><text x="38" y="216.0" text-anchor="end" fill="#64748b" font-size="11">0%</text><line x1="46" y1="164.5" x2="686" y2="164.5" stroke="#e2e8f0" stroke-width="1"/><text x="38" y="168.5" text-anchor="end" fill="#64748b" font-size="11">25%</text><line x1="46" y1="117.0" x2="686" y2="117.0" stroke="#e2e8f0" stroke-width="1"/><text x="38" y="121.0" text-anchor="end" fill="#64748b" font-size="11">50%</text><line x1="46" y1="69.5" x2="686" y2="69.5" stroke="#e2e8f0" stroke-width="1"/><text x="38" y="73.5" text-anchor="end" fill="#64748b" font-size="11">75%</text><line x1="46" y1="22.0" x2="686" y2="22.0" stroke="#e2e8f0" stroke-width="1"/><text x="38" y="26.0" text-anchor="end" fill="#64748b" font-size="11">100%</text><rect x="101.0" y="69.5" width="22" height="142.5" rx="4" fill="#15803d"><title>seg_01.png Acceptance Rate: 75.0%</title></rect><rect x="129.0" y="33.7" width="22" height="178.3" rx="4" fill="#0284c7"><title>seg_01.png Mean IoU: 0.939</title></rect><text x="126.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_01</text><rect x="261.0" y="85.3" width="22" height="126.7" rx="4" fill="#15803d"><title>seg_02.png Acceptance Rate: 66.7%</title></rect><rect x="289.0" y="22.0" width="22" height="190.0" rx="4" fill="#0284c7"><title>seg_02.png Mean IoU: 1.000</title></rect><text x="286.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_02</text><rect x="421.0" y="85.3" width="22" height="126.7" rx="4" fill="#15803d"><title>seg_03.png Acceptance Rate: 66.7%</title></rect><rect x="449.0" y="33.0" width="22" height="179.0" rx="4" fill="#0284c7"><title>seg_03.png Mean IoU: 0.942</title></rect><text x="446.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_03</text><rect x="581.0" y="69.5" width="22" height="142.5" rx="4" fill="#15803d"><title>seg_04.png Acceptance Rate: 75.0%</title></rect><rect x="609.0" y="26.8" width="22" height="185.2" rx="4" fill="#0284c7"><title>seg_04.png Mean IoU: 0.975</title></rect><text x="606.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_04</text></svg><div class="legend"><span class="legend-item"><span class="swatch" style="background:#15803d"></span>Acceptance Rate</span><span class="legend-item"><span class="swatch" style="background:#0284c7"></span>Mean IoU (as %)</span></div>
+      </section>
+      <section class="card">
+        <h2>Time Comparison (Baseline vs. AI-Assisted)</h2>
+        <svg viewBox="0 0 710 258" class="svg-wide" role="img" aria-label="Manual baseline versus AI-assisted correction time"><line x1="50" y1="212.0" x2="690" y2="212.0" stroke="#e2e8f0" stroke-width="1"/><text x="42" y="216.0" text-anchor="end" fill="#64748b" font-size="11">0s</text><line x1="50" y1="164.5" x2="690" y2="164.5" stroke="#e2e8f0" stroke-width="1"/><text x="42" y="168.5" text-anchor="end" fill="#64748b" font-size="11">34s</text><line x1="50" y1="117.0" x2="690" y2="117.0" stroke="#e2e8f0" stroke-width="1"/><text x="42" y="121.0" text-anchor="end" fill="#64748b" font-size="11">69s</text><line x1="50" y1="69.5" x2="690" y2="69.5" stroke="#e2e8f0" stroke-width="1"/><text x="42" y="73.5" text-anchor="end" fill="#64748b" font-size="11">104s</text><line x1="50" y1="22.0" x2="690" y2="22.0" stroke="#e2e8f0" stroke-width="1"/><text x="42" y="26.0" text-anchor="end" fill="#64748b" font-size="11">138s</text><rect x="105.0" y="60.6" width="22" height="151.4" rx="4" fill="#94a3b8"><title>seg_01.png Manual Baseline: 110.0s</title></rect><rect x="133.0" y="186.5" width="22" height="25.5" rx="4" fill="#0f766e"><title>seg_01.png AI-Assisted Correction: 18.5s</title></rect><text x="130.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_01</text><rect x="265.0" y="81.2" width="22" height="130.8" rx="4" fill="#94a3b8"><title>seg_02.png Manual Baseline: 95.0s</title></rect><rect x="293.0" y="167.9" width="22" height="44.1" rx="4" fill="#0f766e"><title>seg_02.png AI-Assisted Correction: 32.0s</title></rect><text x="290.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_02</text><rect x="425.0" y="46.8" width="22" height="165.2" rx="4" fill="#94a3b8"><title>seg_03.png Manual Baseline: 120.0s</title></rect><rect x="453.0" y="155.6" width="22" height="56.4" rx="4" fill="#0f766e"><title>seg_03.png AI-Assisted Correction: 41.0s</title></rect><text x="450.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_03</text><rect x="585.0" y="67.4" width="22" height="144.6" rx="4" fill="#94a3b8"><title>seg_04.png Manual Baseline: 105.0s</title></rect><rect x="613.0" y="179.0" width="22" height="33.0" rx="4" fill="#0f766e"><title>seg_04.png AI-Assisted Correction: 24.0s</title></rect><text x="610.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_04</text></svg><div class="legend"><span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>Manual Baseline</span><span class="legend-item"><span class="swatch" style="background:#0f766e"></span>AI-Assisted Correction</span></div>
+      </section>
+    </div>
+    <div class="chart-grid">
+      <section class="card">
+        <h2>Semantic Segmentation by Image (mIoU &amp; Dice)</h2>
+        <svg viewBox="0 0 706 258" class="svg-wide" role="img" aria-label="Semantic segmentation mIoU and Dice per image"><line x1="46" y1="212.0" x2="686" y2="212.0" stroke="#e2e8f0" stroke-width="1"/><text x="38" y="216.0" text-anchor="end" fill="#64748b" font-size="11">0%</text><line x1="46" y1="164.5" x2="686" y2="164.5" stroke="#e2e8f0" stroke-width="1"/><text x="38" y="168.5" text-anchor="end" fill="#64748b" font-size="11">25%</text><line x1="46" y1="117.0" x2="686" y2="117.0" stroke="#e2e8f0" stroke-width="1"/><text x="38" y="121.0" text-anchor="end" fill="#64748b" font-size="11">50%</text><line x1="46" y1="69.5" x2="686" y2="69.5" stroke="#e2e8f0" stroke-width="1"/><text x="38" y="73.5" text-anchor="end" fill="#64748b" font-size="11">75%</text><line x1="46" y1="22.0" x2="686" y2="22.0" stroke="#e2e8f0" stroke-width="1"/><text x="38" y="26.0" text-anchor="end" fill="#64748b" font-size="11">100%</text><rect x="101.0" y="34.0" width="22" height="178.0" rx="4" fill="#7c3aed"><title>seg_01.png Semantic mIoU: 0.937</title></rect><rect x="129.0" y="28.7" width="22" height="183.3" rx="4" fill="#0f766e"><title>seg_01.png Mean Dice: 0.965</title></rect><text x="126.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_01</text><rect x="261.0" y="151.3" width="22" height="60.7" rx="4" fill="#7c3aed"><title>seg_02.png Semantic mIoU: 0.319</title></rect><rect x="289.0" y="143.9" width="22" height="68.1" rx="4" fill="#0f766e"><title>seg_02.png Mean Dice: 0.359</title></rect><text x="286.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_02</text><rect x="421.0" y="47.4" width="22" height="164.6" rx="4" fill="#7c3aed"><title>seg_03.png Semantic mIoU: 0.866</title></rect><rect x="449.0" y="37.0" width="22" height="175.0" rx="4" fill="#0f766e"><title>seg_03.png Mean Dice: 0.921</title></rect><text x="446.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_03</text><rect x="581.0" y="26.8" width="22" height="185.2" rx="4" fill="#7c3aed"><title>seg_04.png Semantic mIoU: 0.975</title></rect><rect x="609.0" y="24.5" width="22" height="187.5" rx="4" fill="#0f766e"><title>seg_04.png Mean Dice: 0.987</title></rect><text x="606.0" y="232" text-anchor="middle" fill="#334155" font-size="11">seg_04</text></svg><div class="legend"><span class="legend-item"><span class="swatch" style="background:#7c3aed"></span>Semantic mIoU</span><span class="legend-item"><span class="swatch" style="background:#0f766e"></span>Mean Dice</span></div>
+      </section>
+      <section class="card">
+        <h2>Semantic Segmentation by Class</h2>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>Class</th><th>IoU</th><th>Dice</th><th>Precision</th><th>Recall</th><th>GT Px</th><th>Pred Px</th></tr></thead><tbody><tr><td><strong>car</strong></td><td>0.699</td><td>0.823</td><td>0.937</td><td>0.733</td><td>75,585</td><td>59,122</td></tr><tr><td><strong>person</strong></td><td>0.552</td><td>0.711</td><td>0.552</td><td>1.000</td><td>44,272</td><td>80,265</td></tr><tr><td><strong>road</strong></td><td>0.986</td><td>0.993</td><td>0.997</td><td>0.989</td><td>308,417</td><td>305,819</td></tr><tr><td><strong>tree</strong></td><td>0.734</td><td>0.847</td><td>0.980</td><td>0.745</td><td>120,034</td><td>91,260</td></tr></tbody></table></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Per-Image Breakdown</h2>
+      <div class="table-wrap">
+        <table class="compact">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>AI / Human</th>
+              <th>Accepted</th>
+              <th>Edited</th>
+              <th>Relabeled</th>
+              <th>Rejected</th>
+              <th>Added</th>
+              <th>Accept Rate</th>
+              <th>Mean IoU</th>
+              <th>Baseline</th>
+              <th>Corrected</th>
+              <th>Time Saved</th><th>Seg mIoU</th><th>Dice</th><th>Px Acc</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>seg_01.png</strong></td><td>4 / 4</td><td>3</td><td>1</td><td>0</td><td>0</td><td>0</td><td>75.0%</td><td>0.939</td><td>110.0s</td><td>18.5s</td><td class="pos">91.5s (83.2%)</td><td>0.937</td><td>0.965</td><td>98.8%</td></tr><tr><td><strong>seg_02.png</strong></td><td>3 / 4</td><td>2</td><td>0</td><td>1</td><td>0</td><td>1</td><td>66.7%</td><td>1.000</td><td>95.0s</td><td>32.0s</td><td class="pos">63.0s (66.3%)</td><td>0.319</td><td>0.359</td><td>85.1%</td></tr><tr><td><strong>seg_03.png</strong></td><td>6 / 5</td><td>4</td><td>1</td><td>0</td><td>1</td><td>0</td><td>66.7%</td><td>0.942</td><td>120.0s</td><td>41.0s</td><td class="pos">79.0s (65.8%)</td><td>0.866</td><td>0.921</td><td>96.4%</td></tr><tr><td><strong>seg_04.png</strong></td><td>4 / 4</td><td>3</td><td>1</td><td>0</td><td>0</td><td>0</td><td>75.0%</td><td>0.975</td><td>105.0s</td><td>24.0s</td><td class="pos">81.0s (77.1%)</td><td>0.975</td><td>0.987</td><td>98.8%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    
+
+    <section class="card">
+      <h2>Metric Definitions</h2>
+      <div class="defs">
+        <div><strong>Acceptance Rate:</strong> AI shapes matched to the same human label with IoU &ge; 90% divided by total AI shapes.</div>
+        <div><strong>Edited:</strong> Same-label matches with 50% &le; IoU &lt; 90% (human adjusted geometry).</div>
+        <div><strong>Relabeled / Rejected / Added:</strong> Relabeled = IoU &ge; 50% with changed class; Rejected = unmatched AI false positive; Added = unmatched human shape missed by AI.</div>
+        <div><strong>Time Saved:</strong> Paired <code>manual_baseline_sec - corrected_sec</code> summed across images having both timings.</div>
+        <div><strong>Semantic mIoU:</strong> Mean per-class pixel IoU between AI pre-label maps and human-corrected maps over foreground classes.</div>
+        <div><strong>Mean Dice:</strong> Mean per-class Dice/F1 (2 &times; intersection / (AI pixels + human pixels)).</div>
+        <div><strong>Pixel Accuracy:</strong> Fraction of all image pixels whose class label matches between AI and human maps.</div>
+        <div><strong>Mask IoU:</strong> LabelMe <code>mask</code> shapes (base64 PNG + frame points) and polygons are rasterized on a shared canvas for shape matching.</div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

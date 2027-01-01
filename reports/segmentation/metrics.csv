@@ -1,0 +1,5 @@
+image,total_ai_shapes,total_human_shapes,accepted,edited,relabeled,rejected,added,acceptance_rate,match_rate,mean_iou,baseline_sec,corrected_sec,time_saved_sec,time_saved_pct,seg_miou,seg_mean_dice,seg_pixel_accuracy
+seg_01.png,4,4,3,1,0,0,0,0.75,1.0,0.9385,110.0,18.5,91.5,83.18,0.9367,0.9646,0.988
+seg_02.png,3,4,2,0,1,0,1,0.6667,0.6667,1.0,95.0,32.0,63.0,66.32,0.3194,0.3586,0.8513
+seg_03.png,6,5,4,1,0,1,0,0.6667,0.8333,0.9422,120.0,41.0,79.0,65.83,0.8664,0.9209,0.9639
+seg_04.png,4,4,3,1,0,0,0,0.75,1.0,0.9746,105.0,24.0,81.0,77.14,0.9746,0.9866,0.9881

@@ -22,6 +22,100 @@ def _fmt_num(value: float | None, decimals: int = 3, suffix: str = "") -> str:
     return f"{value:.{decimals}f}{suffix}"
 
 
+def _build_seg_chart_svg(per_image: list[dict[str, Any]]) -> str:
+    """Grouped vertical bar chart showing semantic mIoU and mean Dice per image."""
+    rows = [row for row in per_image if isinstance(row.get("segmentation"), dict)]
+    if not rows:
+        return '<p class="muted">No semantic segmentation metrics available.</p>'
+
+    n = len(rows)
+    left, right, top, bottom = 46, 20, 22, 46
+    plot_h = 190
+    group_w = max(72, int(640 / max(n, 1)))
+    plot_w = group_w * n
+    svg_w = left + plot_w + right
+    svg_h = top + plot_h + bottom
+
+    lines: list[str] = []
+    for tick in (0.0, 0.25, 0.5, 0.75, 1.0):
+        y = top + plot_h * (1.0 - tick)
+        lines.append(
+            f'<line x1="{left}" y1="{y:.1f}" x2="{left + plot_w}" y2="{y:.1f}" '
+            f'stroke="#e2e8f0" stroke-width="1"/>'
+        )
+        lines.append(
+            f'<text x="{left - 8}" y="{y + 4:.1f}" text-anchor="end" fill="#64748b" font-size="11">'
+            f"{tick * 100:.0f}%</text>"
+        )
+
+    bar_w = min(22, int(group_w * 0.3))
+    gap = 6
+    for idx, row in enumerate(rows):
+        seg = row["segmentation"]
+        cx = left + idx * group_w + group_w / 2
+        miou_val = seg.get("mean_iou") if seg.get("mean_iou") is not None else 0.0
+        dice_val = seg.get("mean_dice") if seg.get("mean_dice") is not None else 0.0
+        h_miou = miou_val * plot_h
+        h_dice = dice_val * plot_h
+        img_label = html.escape(row["image"].replace(".png", ""))
+
+        lines.append(
+            f'<rect x="{cx - bar_w - gap / 2:.1f}" y="{top + plot_h - h_miou:.1f}" width="{bar_w}" '
+            f'height="{h_miou:.1f}" rx="4" fill="#7c3aed">'
+            f"<title>{html.escape(row['image'])} Semantic mIoU: {_fmt_num(seg.get('mean_iou'))}</title></rect>"
+        )
+        lines.append(
+            f'<rect x="{cx + gap / 2:.1f}" y="{top + plot_h - h_dice:.1f}" width="{bar_w}" '
+            f'height="{h_dice:.1f}" rx="4" fill="#0f766e">'
+            f"<title>{html.escape(row['image'])} Mean Dice: {_fmt_num(seg.get('mean_dice'))}</title></rect>"
+        )
+        lines.append(
+            f'<text x="{cx:.1f}" y="{top + plot_h + 20}" text-anchor="middle" '
+            f'fill="#334155" font-size="11">{img_label}</text>'
+        )
+
+    legend = (
+        '<div class="legend">'
+        '<span class="legend-item"><span class="swatch" style="background:#7c3aed"></span>Semantic mIoU</span>'
+        '<span class="legend-item"><span class="swatch" style="background:#0f766e"></span>Mean Dice</span>'
+        "</div>"
+    )
+    return (
+        f'<svg viewBox="0 0 {svg_w} {svg_h}" class="svg-wide" role="img" '
+        f'aria-label="Semantic segmentation mIoU and Dice per image">{"".join(lines)}</svg>{legend}'
+    )
+
+
+def _build_seg_class_table_html(seg_summary: dict[str, Any]) -> str:
+    """Render per-class semantic segmentation stats table."""
+    per_class = seg_summary.get("per_class") or []
+    if not per_class:
+        return '<p class="muted">No foreground classes found in segmentation annotations.</p>'
+    rows = []
+    for row in per_class:
+        rows.append(
+            "<tr>"
+            f"<td><strong>{html.escape(str(row.get('label', '')))}</strong></td>"
+            f"<td>{_fmt_num(row.get('iou'), 3)}</td>"
+            f"<td>{_fmt_num(row.get('dice'), 3)}</td>"
+            f"<td>{_fmt_num(row.get('precision'), 3)}</td>"
+            f"<td>{_fmt_num(row.get('recall'), 3)}</td>"
+            f"<td>{int(row.get('gt_pixels') or 0):,}</td>"
+            f"<td>{int(row.get('pred_pixels') or 0):,}</td>"
+            "</tr>"
+        )
+    return (
+        '<div class="table-wrap">'
+        '<table class="compact">'
+        "<thead><tr>"
+        "<th>Class</th><th>IoU</th><th>Dice</th><th>Precision</th><th>Recall</th>"
+        "<th>GT Px</th><th>Pred Px</th>"
+        "</tr></thead>"
+        f"<tbody>{''.join(rows)}</tbody>"
+        "</table></div>"
+    )
+
+
 def _build_outcome_bar_svg(summary: dict[str, Any]) -> str:
     """Stacked horizontal SVG bar for shape outcomes."""
     segments = [
@@ -212,12 +306,61 @@ def render_dashboard_html(metrics: dict[str, Any]) -> str:
     per_image = metrics["per_image"]
     warnings = metrics.get("warnings", [])
     timing_source = str(metrics.get("timing_source", "unknown"))
+    seg_summary = metrics.get("segmentation_summary")
+    has_seg = isinstance(seg_summary, dict)
 
     source_badge = (
         '<span class="badge badge-sample">Sample / Simulated Data</span>'
         if timing_source == "simulated"
         else f'<span class="badge badge-live">Timing: {html.escape(timing_source)}</span>'
     )
+    task_badge = (
+        '<span class="badge badge-seg">Segmentation + Instance</span>' if has_seg else ""
+    )
+
+    seg_kpi_html = ""
+    seg_charts_html = ""
+    seg_defs_html = ""
+    seg_table_headers = ""
+
+    if has_seg:
+        seg_per_class = seg_summary.get("per_class") or []
+        seg_kpi_html = f"""
+      <div class="kpi">
+        <div class="kpi-label">Semantic mIoU</div>
+        <div class="kpi-value" style="color: #7c3aed;">{_fmt_num(seg_summary.get("mean_iou"), 3)}</div>
+        <div class="kpi-sub">Mean per-class pixel IoU over {len(seg_per_class)} foreground classes</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Mean Dice (F1)</div>
+        <div class="kpi-value" style="color: var(--teal);">{_fmt_num(seg_summary.get("mean_dice"), 3)}</div>
+        <div class="kpi-sub">Frequency-weighted IoU: {_fmt_num(seg_summary.get("frequency_weighted_iou"), 3)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Pixel Accuracy</div>
+        <div class="kpi-value" style="color: var(--blue);">{_fmt_pct(seg_summary.get("pixel_accuracy"))}</div>
+        <div class="kpi-sub">{int(seg_summary.get("pixels_correct") or 0):,} of {int(seg_summary.get("pixels_total") or 0):,} pixels match human labels</div>
+      </div>"""
+        seg_charts_html = f"""
+    <div class="chart-grid">
+      <section class="card">
+        <h2>Semantic Segmentation by Image (mIoU &amp; Dice)</h2>
+        {_build_seg_chart_svg(per_image)}
+      </section>
+      <section class="card">
+        <h2>Semantic Segmentation by Class</h2>
+        {_build_seg_class_table_html(seg_summary)}
+      </section>
+    </div>"""
+        seg_defs_html = """
+        <div><strong>Semantic mIoU:</strong> Mean per-class pixel IoU between AI pre-label maps and human-corrected maps over foreground classes.</div>
+        <div><strong>Mean Dice:</strong> Mean per-class Dice/F1 (2 &times; intersection / (AI pixels + human pixels)).</div>
+        <div><strong>Pixel Accuracy:</strong> Fraction of all image pixels whose class label matches between AI and human maps.</div>
+        <div><strong>Mask IoU:</strong> LabelMe <code>mask</code> shapes (base64 PNG + frame points) and polygons are rasterized on a shared canvas for shape matching.</div>"""
+        seg_table_headers = (
+            "<th>Seg mIoU</th><th>Dice</th><th>Px Acc</th>"
+        )
+    compact_class = ' class="compact"' if has_seg else ""
 
     time_saved_sub = (
         f"{_fmt_num(s['total_time_saved_sec'], 1, 's')} saved vs "
@@ -231,6 +374,14 @@ def render_dashboard_html(metrics: dict[str, Any]) -> str:
         saved_cls = ""
         if row["time_saved_sec"] is not None:
             saved_cls = "pos" if row["time_saved_sec"] >= 0 else "neg"
+        seg_cells = ""
+        if has_seg:
+            seg_row = row.get("segmentation") if isinstance(row.get("segmentation"), dict) else {}
+            seg_cells = (
+                f"<td>{_fmt_num(seg_row.get('mean_iou'), 3)}</td>"
+                f"<td>{_fmt_num(seg_row.get('mean_dice'), 3)}</td>"
+                f"<td>{_fmt_pct(seg_row.get('pixel_accuracy'))}</td>"
+            )
         rows_html.append(
             "<tr>"
             f"<td><strong>{html.escape(row['image'])}</strong></td>"
@@ -246,6 +397,7 @@ def render_dashboard_html(metrics: dict[str, Any]) -> str:
             f"<td>{_fmt_num(row['corrected_sec'], 1, 's')}</td>"
             f'<td class="{saved_cls}">{_fmt_num(row["time_saved_sec"], 1, "s")} '
             f'({_fmt_pct(row["time_saved_pct"], is_fraction=False)})</td>'
+            f"{seg_cells}"
             "</tr>"
         )
 
@@ -303,6 +455,7 @@ def render_dashboard_html(metrics: dict[str, Any]) -> str:
     }}
     .badge-sample {{ background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }}
     .badge-live {{ background: #dcfce7; color: #166534; border: 1px solid #86efac; }}
+    .badge-seg {{ background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; margin-left: 6px; }}
     .kpi-grid {{
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px; margin-bottom: 20px;
@@ -328,6 +481,7 @@ def render_dashboard_html(metrics: dict[str, Any]) -> str:
     .legend-item {{ display: inline-flex; align-items: center; gap: 6px; }}
     .swatch {{ width: 11px; height: 11px; border-radius: 3px; display: inline-block; }}
     .table-wrap {{ overflow-x: auto; }}
+    table.compact th, table.compact td {{ padding: 8px 4px; font-size: 11.5px; white-space: nowrap; }}
     table {{ width: 100%; border-collapse: collapse; font-size: 0.88rem; }}
     th, td {{ padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }}
     th:first-child, td:first-child {{ text-align: left; }}
@@ -347,7 +501,7 @@ def render_dashboard_html(metrics: dict[str, Any]) -> str:
         <h1>Pre-Labeling Quality &amp; Efficiency Dashboard</h1>
         <p class="subtitle">AI pre-labels vs. human-corrected LabelMe annotations across {s["images_evaluated"]} images ({s["images_with_timing"]} with paired timing)</p>
       </div>
-      <div>{source_badge}</div>
+      <div>{source_badge}{task_badge}</div>
     </header>
 
     <section class="kpi-grid">
@@ -370,7 +524,7 @@ def render_dashboard_html(metrics: dict[str, Any]) -> str:
         <div class="kpi-label">Time Saved</div>
         <div class="kpi-value" style="color: var(--teal);">{_fmt_pct(s["time_saved_pct"], is_fraction=False)}</div>
         <div class="kpi-sub">{html.escape(time_saved_sub)}</div>
-      </div>
+      </div>{seg_kpi_html}
     </section>
 
     <section class="card">
@@ -387,12 +541,12 @@ def render_dashboard_html(metrics: dict[str, Any]) -> str:
         <h2>Time Comparison (Baseline vs. AI-Assisted)</h2>
         {_build_time_chart_svg(per_image)}
       </section>
-    </div>
+    </div>{seg_charts_html}
 
     <section class="card">
       <h2>Per-Image Breakdown</h2>
       <div class="table-wrap">
-        <table>
+        <table{compact_class}>
           <thead>
             <tr>
               <th>Image</th>
@@ -406,7 +560,7 @@ def render_dashboard_html(metrics: dict[str, Any]) -> str:
               <th>Mean IoU</th>
               <th>Baseline</th>
               <th>Corrected</th>
-              <th>Time Saved</th>
+              <th>Time Saved</th>{seg_table_headers}
             </tr>
           </thead>
           <tbody>
@@ -424,7 +578,7 @@ def render_dashboard_html(metrics: dict[str, Any]) -> str:
         <div><strong>Acceptance Rate:</strong> AI shapes matched to the same human label with IoU &ge; {accept_thr_pct:.0f}% divided by total AI shapes.</div>
         <div><strong>Edited:</strong> Same-label matches with {iou_thr_pct:.0f}% &le; IoU &lt; {accept_thr_pct:.0f}% (human adjusted geometry).</div>
         <div><strong>Relabeled / Rejected / Added:</strong> Relabeled = IoU &ge; {iou_thr_pct:.0f}% with changed class; Rejected = unmatched AI false positive; Added = unmatched human shape missed by AI.</div>
-        <div><strong>Time Saved:</strong> Paired <code>manual_baseline_sec - corrected_sec</code> summed across images having both timings.</div>
+        <div><strong>Time Saved:</strong> Paired <code>manual_baseline_sec - corrected_sec</code> summed across images having both timings.</div>{seg_defs_html}
       </div>
     </section>
   </div>

@@ -1,0 +1,527 @@
+{
+  "thresholds": {
+    "iou_threshold": 0.5,
+    "accept_iou_threshold": 0.9
+  },
+  "timing_source": "simulated",
+  "summary": {
+    "images_evaluated": 4,
+    "images_with_timing": 4,
+    "total_ai_shapes": 17,
+    "total_human_shapes": 17,
+    "accepted": 12,
+    "edited": 3,
+    "relabeled": 1,
+    "rejected": 1,
+    "added": 1,
+    "acceptance_rate": 0.7059,
+    "match_rate": 0.8824,
+    "mean_iou": 0.9576,
+    "mean_geo_iou_including_relabels": 0.9602,
+    "total_baseline_sec": 430.0,
+    "total_corrected_sec": 115.5,
+    "total_time_saved_sec": 314.5,
+    "time_saved_pct": 73.14
+  },
+  "per_image": [
+    {
+      "image": "seg_01.png",
+      "total_ai_shapes": 4,
+      "total_human_shapes": 4,
+      "accepted": 3,
+      "edited": 1,
+      "relabeled": 0,
+      "rejected": 0,
+      "added": 0,
+      "acceptance_rate": 0.75,
+      "match_rate": 1.0,
+      "mean_iou": 0.9385,
+      "baseline_sec": 110.0,
+      "corrected_sec": 18.5,
+      "time_saved_sec": 91.5,
+      "time_saved_pct": 83.18,
+      "shapes": [
+        {
+          "outcome": "accepted",
+          "ai_label": "tree",
+          "human_label": "tree",
+          "shape_type": "mask",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "person",
+          "human_label": "person",
+          "shape_type": "polygon",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "road",
+          "human_label": "road",
+          "shape_type": "polygon",
+          "iou": 0.982
+        },
+        {
+          "outcome": "edited",
+          "ai_label": "car",
+          "human_label": "car",
+          "shape_type": "polygon",
+          "iou": 0.772
+        }
+      ],
+      "segmentation": {
+        "pixel_accuracy": 0.988,
+        "mean_iou": 0.9367,
+        "mean_dice": 0.9646,
+        "frequency_weighted_iou": 0.9649,
+        "pixels_total": 307200,
+        "pixels_correct": 303513,
+        "classes": [
+          "car",
+          "person",
+          "road",
+          "tree"
+        ],
+        "per_class": [
+          {
+            "label": "car",
+            "iou": 0.772,
+            "dice": 0.8713,
+            "precision": 0.8713,
+            "recall": 0.8713,
+            "intersection": 10474,
+            "union": 13568,
+            "gt_pixels": 12021,
+            "pred_pixels": 12021
+          },
+          {
+            "label": "person",
+            "iou": 1.0,
+            "dice": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "intersection": 9894,
+            "union": 9894,
+            "gt_pixels": 9894,
+            "pred_pixels": 9894
+          },
+          {
+            "label": "road",
+            "iou": 0.9747,
+            "dice": 0.9872,
+            "precision": 0.9902,
+            "recall": 0.9842,
+            "intersection": 80394,
+            "union": 82479,
+            "gt_pixels": 81685,
+            "pred_pixels": 81188
+          },
+          {
+            "label": "tree",
+            "iou": 1.0,
+            "dice": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "intersection": 33446,
+            "union": 33446,
+            "gt_pixels": 33446,
+            "pred_pixels": 33446
+          }
+        ]
+      }
+    },
+    {
+      "image": "seg_02.png",
+      "total_ai_shapes": 3,
+      "total_human_shapes": 4,
+      "accepted": 2,
+      "edited": 0,
+      "relabeled": 1,
+      "rejected": 0,
+      "added": 1,
+      "acceptance_rate": 0.6667,
+      "match_rate": 0.6667,
+      "mean_iou": 1.0,
+      "baseline_sec": 95.0,
+      "corrected_sec": 32.0,
+      "time_saved_sec": 63.0,
+      "time_saved_pct": 66.32,
+      "shapes": [
+        {
+          "outcome": "accepted",
+          "ai_label": "road",
+          "human_label": "road",
+          "shape_type": "polygon",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "person",
+          "human_label": "person",
+          "shape_type": "mask",
+          "iou": 1.0
+        },
+        {
+          "outcome": "relabeled",
+          "ai_label": "person",
+          "human_label": "tree",
+          "shape_type": "polygon",
+          "iou": 1.0
+        },
+        {
+          "outcome": "added",
+          "ai_label": null,
+          "human_label": "car",
+          "shape_type": "polygon",
+          "iou": 0.0
+        }
+      ],
+      "segmentation": {
+        "pixel_accuracy": 0.8513,
+        "mean_iou": 0.3194,
+        "mean_dice": 0.3586,
+        "frequency_weighted_iou": 0.5659,
+        "pixels_total": 307200,
+        "pixels_correct": 261524,
+        "classes": [
+          "car",
+          "person",
+          "road",
+          "tree"
+        ],
+        "per_class": [
+          {
+            "label": "car",
+            "iou": 0.0,
+            "dice": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "intersection": 0,
+            "union": 16902,
+            "gt_pixels": 16902,
+            "pred_pixels": 0
+          },
+          {
+            "label": "person",
+            "iou": 0.2776,
+            "dice": 0.4345,
+            "precision": 0.2776,
+            "recall": 1.0,
+            "intersection": 11056,
+            "union": 39830,
+            "gt_pixels": 11056,
+            "pred_pixels": 39830
+          },
+          {
+            "label": "road",
+            "iou": 1.0,
+            "dice": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "intersection": 66887,
+            "union": 66887,
+            "gt_pixels": 66887,
+            "pred_pixels": 66887
+          },
+          {
+            "label": "tree",
+            "iou": 0.0,
+            "dice": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "intersection": 0,
+            "union": 28774,
+            "gt_pixels": 28774,
+            "pred_pixels": 0
+          }
+        ]
+      }
+    },
+    {
+      "image": "seg_03.png",
+      "total_ai_shapes": 6,
+      "total_human_shapes": 5,
+      "accepted": 4,
+      "edited": 1,
+      "relabeled": 0,
+      "rejected": 1,
+      "added": 0,
+      "acceptance_rate": 0.6667,
+      "match_rate": 0.8333,
+      "mean_iou": 0.9422,
+      "baseline_sec": 120.0,
+      "corrected_sec": 41.0,
+      "time_saved_sec": 79.0,
+      "time_saved_pct": 65.83,
+      "shapes": [
+        {
+          "outcome": "accepted",
+          "ai_label": "road",
+          "human_label": "road",
+          "shape_type": "polygon",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "car",
+          "human_label": "car",
+          "shape_type": "polygon",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "tree",
+          "human_label": "tree",
+          "shape_type": "mask",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "person",
+          "human_label": "person",
+          "shape_type": "polygon",
+          "iou": 1.0
+        },
+        {
+          "outcome": "edited",
+          "ai_label": "car",
+          "human_label": "car",
+          "shape_type": "mask",
+          "iou": 0.7109
+        },
+        {
+          "outcome": "rejected",
+          "ai_label": "person",
+          "human_label": null,
+          "shape_type": "mask",
+          "iou": 0.0
+        }
+      ],
+      "segmentation": {
+        "pixel_accuracy": 0.9639,
+        "mean_iou": 0.8664,
+        "mean_dice": 0.9209,
+        "frequency_weighted_iou": 0.9279,
+        "pixels_total": 307200,
+        "pixels_correct": 296106,
+        "classes": [
+          "car",
+          "person",
+          "road",
+          "tree"
+        ],
+        "per_class": [
+          {
+            "label": "car",
+            "iou": 0.8729,
+            "dice": 0.9322,
+            "precision": 0.925,
+            "recall": 0.9394,
+            "intersection": 26621,
+            "union": 30496,
+            "gt_pixels": 28339,
+            "pred_pixels": 28778
+          },
+          {
+            "label": "person",
+            "iou": 0.62,
+            "dice": 0.7654,
+            "precision": 0.62,
+            "recall": 1.0,
+            "intersection": 11778,
+            "union": 18997,
+            "gt_pixels": 11778,
+            "pred_pixels": 18997
+          },
+          {
+            "label": "road",
+            "iou": 0.9727,
+            "dice": 0.9862,
+            "precision": 0.9999,
+            "recall": 0.9728,
+            "intersection": 75490,
+            "union": 77605,
+            "gt_pixels": 77598,
+            "pred_pixels": 75497
+          },
+          {
+            "label": "tree",
+            "iou": 1.0,
+            "dice": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "intersection": 23767,
+            "union": 23767,
+            "gt_pixels": 23767,
+            "pred_pixels": 23767
+          }
+        ]
+      }
+    },
+    {
+      "image": "seg_04.png",
+      "total_ai_shapes": 4,
+      "total_human_shapes": 4,
+      "accepted": 3,
+      "edited": 1,
+      "relabeled": 0,
+      "rejected": 0,
+      "added": 0,
+      "acceptance_rate": 0.75,
+      "match_rate": 1.0,
+      "mean_iou": 0.9746,
+      "baseline_sec": 105.0,
+      "corrected_sec": 24.0,
+      "time_saved_sec": 81.0,
+      "time_saved_pct": 77.14,
+      "shapes": [
+        {
+          "outcome": "accepted",
+          "ai_label": "road",
+          "human_label": "road",
+          "shape_type": "polygon",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "car",
+          "human_label": "car",
+          "shape_type": "polygon",
+          "iou": 1.0
+        },
+        {
+          "outcome": "accepted",
+          "ai_label": "person",
+          "human_label": "person",
+          "shape_type": "mask",
+          "iou": 1.0
+        },
+        {
+          "outcome": "edited",
+          "ai_label": "tree",
+          "human_label": "tree",
+          "shape_type": "polygon",
+          "iou": 0.8984
+        }
+      ],
+      "segmentation": {
+        "pixel_accuracy": 0.9881,
+        "mean_iou": 0.9746,
+        "mean_dice": 0.9866,
+        "frequency_weighted_iou": 0.9763,
+        "pixels_total": 307200,
+        "pixels_correct": 303556,
+        "classes": [
+          "car",
+          "person",
+          "road",
+          "tree"
+        ],
+        "per_class": [
+          {
+            "label": "car",
+            "iou": 1.0,
+            "dice": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "intersection": 18323,
+            "union": 18323,
+            "gt_pixels": 18323,
+            "pred_pixels": 18323
+          },
+          {
+            "label": "person",
+            "iou": 1.0,
+            "dice": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "intersection": 11544,
+            "union": 11544,
+            "gt_pixels": 11544,
+            "pred_pixels": 11544
+          },
+          {
+            "label": "road",
+            "iou": 1.0,
+            "dice": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "intersection": 82247,
+            "union": 82247,
+            "gt_pixels": 82247,
+            "pred_pixels": 82247
+          },
+          {
+            "label": "tree",
+            "iou": 0.8984,
+            "dice": 0.9465,
+            "precision": 0.9465,
+            "recall": 0.9465,
+            "intersection": 32225,
+            "union": 35869,
+            "gt_pixels": 34047,
+            "pred_pixels": 34047
+          }
+        ]
+      }
+    }
+  ],
+  "warnings": [],
+  "task": "segmentation",
+  "segmentation_summary": {
+    "images": 4,
+    "pixel_accuracy": 0.9478,
+    "mean_iou": 0.7427,
+    "mean_dice": 0.8434,
+    "frequency_weighted_iou": 0.8564,
+    "pixels_total": 1228800,
+    "pixels_correct": 1164699,
+    "per_class": [
+      {
+        "label": "car",
+        "iou": 0.6989,
+        "dice": 0.8228,
+        "precision": 0.9373,
+        "recall": 0.7332,
+        "intersection": 55418,
+        "union": 79289,
+        "gt_pixels": 75585,
+        "pred_pixels": 59122
+      },
+      {
+        "label": "person",
+        "iou": 0.5516,
+        "dice": 0.711,
+        "precision": 0.5516,
+        "recall": 1.0,
+        "intersection": 44272,
+        "union": 80265,
+        "gt_pixels": 44272,
+        "pred_pixels": 80265
+      },
+      {
+        "label": "road",
+        "iou": 0.9864,
+        "dice": 0.9932,
+        "precision": 0.9974,
+        "recall": 0.989,
+        "intersection": 305018,
+        "union": 309218,
+        "gt_pixels": 308417,
+        "pred_pixels": 305819
+      },
+      {
+        "label": "tree",
+        "iou": 0.734,
+        "dice": 0.8466,
+        "precision": 0.98,
+        "recall": 0.7451,
+        "intersection": 89438,
+        "union": 121856,
+        "gt_pixels": 120034,
+        "pred_pixels": 91260
+      }
+    ]
+  }
+}

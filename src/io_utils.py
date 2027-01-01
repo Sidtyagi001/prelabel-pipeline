@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
+import io
 import json
 from pathlib import Path
 from typing import Any
 
+from PIL import Image
+
 MANIFEST_FILENAME = "manifest.json"
-SUPPORTED_SHAPE_TYPES = frozenset({"rectangle", "polygon"})
+SUPPORTED_SHAPE_TYPES = frozenset({"rectangle", "polygon", "mask"})
 
 
 class PipelineError(Exception):
@@ -142,6 +147,34 @@ def validate_labelme_doc(doc: Any, source_path: Path) -> dict[str, Any]:
                     f"{source_path}: shape[{idx}].points[{pt_idx}] must be a numeric [x, y] pair."
                 )
 
+        if shape_type == "mask":
+            if len(points) != 2:
+                raise DataValidationError(
+                    f"{source_path}: shape[{idx}] with shape_type 'mask' must have exactly 2 points "
+                    "(top-left and bottom-right frame corners)."
+                )
+            mask_b64 = shape.get("mask")
+            if not isinstance(mask_b64, str) or not mask_b64.strip():
+                raise DataValidationError(
+                    f"{source_path}: shape[{idx}] with shape_type 'mask' must include a non-empty "
+                    "base64-encoded 'mask' PNG."
+                )
+            try:
+                raw_mask = base64.b64decode(mask_b64)
+            except (binascii.Error, ValueError) as exc:
+                raise DataValidationError(
+                    f"{source_path}: shape[{idx}] has invalid base64 'mask': {exc}"
+                ) from exc
+            try:
+                with Image.open(io.BytesIO(raw_mask)) as mask_img:
+                    mask_img.load()
+                    if mask_img.width <= 0 or mask_img.height <= 0:
+                        raise ValueError("mask image has zero size")
+            except Exception as exc:
+                raise DataValidationError(
+                    f"{source_path}: shape[{idx}] has invalid PNG 'mask': {exc}"
+                ) from exc
+
     return doc
 
 
@@ -150,8 +183,13 @@ def make_labelme_shape(
     shape_type: str,
     points: list[list[float]],
     description: str = "",
+    mask: str | None = None,
 ) -> dict[str, Any]:
-    """Create a LabelMe-compatible shape dictionary."""
+    """Create a LabelMe-compatible shape dictionary.
+
+    For ASCII masks (``shape_type='mask'``), pass the base64-encoded PNG in
+    ``mask``; ``points`` must contain exactly two frame-corner points.
+    """
     return {
         "label": label,
         "points": [[round(float(x), 2), round(float(y), 2)] for x, y in points],
@@ -159,7 +197,7 @@ def make_labelme_shape(
         "description": description,
         "shape_type": shape_type,
         "flags": {},
-        "mask": None,
+        "mask": mask,
     }
 
 

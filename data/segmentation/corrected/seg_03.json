@@ -1,0 +1,132 @@
+{
+  "version": "5.5.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "road",
+      "points": [
+        [
+          0.0,
+          364.0
+        ],
+        [
+          639.0,
+          352.0
+        ],
+        [
+          639.0,
+          479.0
+        ],
+        [
+          0.0,
+          479.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "car",
+      "points": [
+        [
+          104.0,
+          276.0
+        ],
+        [
+          278.0,
+          264.0
+        ],
+        [
+          300.0,
+          348.0
+        ],
+        [
+          90.0,
+          358.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "car",
+      "points": [
+        [
+          366.0,
+          272.0
+        ],
+        [
+          548.0,
+          360.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "mask",
+      "flags": {},
+      "mask": "iVBORw0KGgoAAAANSUhEUgAAALcAAABZCAAAAABZS+qxAAABLklEQVR4nO2by2rDQBTFNJf5/18+3ZSQtM6L2u7VEK2MA4MQx9kNNCb3f5pYTG8ZtDYdnXpnhzOmxvScneRgv9m46SOmxvRPO0kXwdk56gOmxvSWojmRevOqt2Im9O8dqTdre4duZOneEoo1vEM/snBvC4WASL156t3xs9zE0TtSbxb1Dk3Jmr09FA7yyLvtvL29td6RerOed+hMluttotCQO9695+3trfWO1JtNb9W8UfWO1PuKj/e5Q6nfrxQUTgoVkXrz01s2b2y9I/VmDe8go5ARqfc3H+9zh1JXzyYKJ4WOSL25ePvmjbF3pN7IvYOMuHsbKYzE3DsIKZRE6k2z+5cv3zsabeY92vceO5xxqPeBl2nnLqecf9t3vDfvf7+O/LR3G0O26fJ38iZfQiM1l4PhWWoAAAAASUVORK5CYII="
+    },
+    {
+      "label": "tree",
+      "points": [
+        [
+          468.0,
+          84.0
+        ],
+        [
+          612.0,
+          300.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "mask",
+      "flags": {},
+      "mask": "iVBORw0KGgoAAAANSUhEUgAAAJEAAADZCAAAAAAFuI3+AAACrklEQVR4nO2b0W6jQBAEe0b5/1/uU+TklLMxi9ewU5vbeokEsqfUPWDygFSA905+MDQGGvnlT0SNRozIyCd9zwdD410j60KiSCN6M7KGk6KRtIhUlZF/S2se5zFtRjgjXznYvyMjnJH1n2XkX9CaVUOKRtaN9otGVaVptdafUVlpqmzNc++RVUaKRlZG5JkzwhlZhaRoZOl0HzQqLU2rta6MRpbmx0OrtTYJu9JU3ppxRmobVZemCTLCGXm0gOfLCGdklZPVAjLOSLtGgNJEz6gE7xgRShMgo6mMLAJZLaD7JAhGembEKE3ojOrwthGkNCEymsXIlRaeIyOckUUhRSMZEXmCjHBGFocUA+OM9K8RqTRBMyLgn0ao0oTJiG1koUhRMM7om6SVJmJGGHz7k7TSBMroi2XUJi95ga2P20qv1tqsjNqLlNe8m/kGq7XZMjLO6JO86LXjfpAZwUihMDWjEIkUjRQL44xENQqBSMEwzkjLaMKM4mZEuthSLAJnpGXUIv5mBFrtFInAGX2yjHaJnxlxVjvFIXBGN5bRDnGXEWa1UxQCZ/TNMnpKPGZEWe0Ug8AZiWYUOCNtGkFWO0UgcEaiGQXOSM+MGKud1QK6T4JgJJpR4Iy0Y4RY7awWUOCMRDMKnJH2jQirncXzA2ckmlFovoxC5WTp9NCErY0ltg6ujNrcZzTyYovNo6u1dh0rozYPGQ1b7XhyfLXW7mJl1OYxozGrHU/PrNbaRayM2mxkNGC1Y+fcaq3dwsqovahbGdX+Y5uikeNHRu9p44yu0oo3z+t0qxOMTtY6y+g0rebA1+897nU5OLDvbuiuTx2b98b92TijLq3rjV7UOjDuvF9V44yOWB2ZdsGTh9+bdtWzkLunXfp05p5hlz8v+tVhY55gPXDWCxy8a/0BHJhUm5VdIAMAAAAASUVORK5CYII="
+    },
+    {
+      "label": "person",
+      "points": [
+        [
+          238.0,
+          64.0
+        ],
+        [
+          292.0,
+          66.0
+        ],
+        [
+          308.0,
+          148.0
+        ],
+        [
+          300.0,
+          248.0
+        ],
+        [
+          230.0,
+          250.0
+        ],
+        [
+          244.0,
+          160.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "../raw/seg_03.png",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640
+}

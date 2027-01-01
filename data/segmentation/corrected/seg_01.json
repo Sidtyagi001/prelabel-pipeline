@@ -1,0 +1,114 @@
+{
+  "version": "5.5.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "road",
+      "points": [
+        [
+          1.0,
+          353.0
+        ],
+        [
+          640.0,
+          339.0
+        ],
+        [
+          640.0,
+          480.0
+        ],
+        [
+          1.0,
+          480.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "tree",
+      "points": [
+        [
+          52.0,
+          86.0
+        ],
+        [
+          242.0,
+          322.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "mask",
+      "flags": {},
+      "mask": "iVBORw0KGgoAAAANSUhEUgAAAL8AAADtCAAAAADLx/smAAADZklEQVR4nO2dQXLbMBAEe+b/f96UK1WOk0gWKQHgDuQ+6EQKjZklZdEHwXRq5puLBfbK9a/Jy4g1o6NE/5q/klh23U5Zyiy77VRS/rVoNTGDWracmECtW1AMp1auaEbz6DKt1vnX4kXNUI6FW03zr/XrmnGcibXa5V+XLK0Rb/JknuozP0+NQ3XJv65b3q++wWs51vX516UGfnH11xOsK/MfchvXReeO+ztAl8zPuD9j6oKdD/46q8X5j/42Xku3PeNZgpadNOuRrJacMvGBshacMfVxOJp9/c7Vp+bud7L9eSN10+eck9rZc0pKDfU5oaWO9hz3ck99aug+V9sfV1NXe465qa8+R+zU2J4Demqtz0NB9bbnkaG761PP7q6F/SPJef+/HkiF+1N13r/P+Hxnk5E/dzcQ48/tGcrx52YFyhj/u7pJ+XMj1TB/3sW/yMBkUeH+vId/EYLJxmRjdvQv2lLvkH8OZkP/IgaTjUmjwv156B80/uyYfxJmO/8iCBNHhfuzt3+RhMnGZGM28y/aUzvnH4bZy7/IwmRjsjGB1F3/tPEnMv8v/Ph3yr9IwyRS4f5/+PFvlH8Rh8nGZGMiqVv+geNPaP6f/Pi3yb8IxGRjMqlwf/7zjxx/9sk/E7OJfxGJCaXC/dnLv8jEZGOyManUV//U8Sc3/9/8+HfIv0jFZGNiqXB/Pv1zx58t8g/G5PsXuZhcKtyfPfyLYEw2JhuTjZPHv3bIPxuTjYPHf4v8Sabw9B+AnIvJxvN/gXMqJhsv+AnUmZhs9PES/BlmsvHHS/AVYLIx0QVoj/wJLUCbzD+ZBSj7/qOv98/IAkjOX3/7ZxZgUtG//lkFKD3///2TChD75U9OASI6f3HbP6eA6Px11z+uAJOHvvFPK8DEoW/92xeg9Pwf+DcvQGyeP60LENH5iwP+rQuIzl/H/IMKMEHoqH/PApSe/3H/jgWI98mffgWI6PzFOf9+BUTnr9P+GQWYCPSEf6MClJ7/U/5tChBvmT9NChDR+Yun/ZsUEJ2/XvFvX4Bpjl7zv7oApef/qv+1BYh3z58rC9DDI/bPn+sKENH5izH+V38GhOavYf6NCzBd0UD/CwpQev5D/ZcXoIPHvUn+LC5AROevCUfep8L9h+9MUw5dtzUt9BjPqdJ+ATADc7UpZHY6AAAAAElFTkSuQmCC"
+    },
+    {
+      "label": "car",
+      "points": [
+        [
+          352.0,
+          298.0
+        ],
+        [
+          502.0,
+          288.0
+        ],
+        [
+          532.0,
+          358.0
+        ],
+        [
+          344.0,
+          368.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "person",
+      "points": [
+        [
+          268.0,
+          172.0
+        ],
+        [
+          318.0,
+          176.0
+        ],
+        [
+          332.0,
+          258.0
+        ],
+        [
+          338.0,
+          330.0
+        ],
+        [
+          262.0,
+          332.0
+        ],
+        [
+          270.0,
+          252.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "../raw/seg_01.png",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640
+}

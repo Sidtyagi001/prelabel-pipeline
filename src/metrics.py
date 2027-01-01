@@ -29,6 +29,11 @@ from .io_utils import (
     validate_labelme_doc,
     write_json,
 )
+from .segmentation import (
+    aggregate_semantic_metrics,
+    compute_mask_shape_iou,
+    compute_semantic_metrics,
+)
 
 DEFAULT_IOU_THRESHOLD = 0.50
 DEFAULT_ACCEPT_IOU_THRESHOLD = 0.90
@@ -121,11 +126,14 @@ def _polygon_iou(
 
 
 def compute_shape_iou(shape_a: dict[str, Any], shape_b: dict[str, Any]) -> float:
-    """Compute IoU between two LabelMe shapes (rectangle and/or polygon)."""
+    """Compute IoU between two LabelMe shapes (rectangle, polygon, and/or mask)."""
     type_a = shape_a["shape_type"]
     type_b = shape_b["shape_type"]
     if type_a not in SUPPORTED_SHAPE_TYPES or type_b not in SUPPORTED_SHAPE_TYPES:
         raise DataValidationError(f"Unsupported shape types: '{type_a}' vs '{type_b}'.")
+
+    if type_a == "mask" or type_b == "mask":
+        return compute_mask_shape_iou(shape_a, shape_b)
 
     if type_a == "rectangle" and type_b == "rectangle":
         return _rect_iou(_normalize_rect(shape_a["points"]), _normalize_rect(shape_b["points"]))
@@ -157,6 +165,11 @@ def _filter_supported_shapes(
         if stype == "polygon" and len(pts) < 3:
             warnings.append(
                 f"{image_name} ({source_label}): skipped polygon shape[{idx}] with fewer than 3 points."
+            )
+            continue
+        if stype == "mask" and len(pts) != 2:
+            warnings.append(
+                f"{image_name} ({source_label}): skipped mask shape[{idx}] with {len(pts)} points (expected 2)."
             )
             continue
         valid.append(shape)
@@ -342,8 +355,15 @@ def compute_dataset_metrics(
     correction_times_path: Path,
     iou_threshold: float = DEFAULT_IOU_THRESHOLD,
     accept_iou_threshold: float = DEFAULT_ACCEPT_IOU_THRESHOLD,
+    include_segmentation: bool = False,
 ) -> dict[str, Any]:
-    """Evaluate all paired AI and human LabelMe JSONs across the dataset."""
+    """Evaluate all paired AI and human LabelMe JSONs across the dataset.
+
+    When ``include_segmentation=True``, also computes pixel-level semantic
+    segmentation metrics (pixel accuracy, mIoU, mean Dice, per-class stats)
+    from polygon / rectangle / mask shapes and stores them per image and in
+    the dataset-level ``segmentation_summary`` block.
+    """
     if not (0.0 < iou_threshold <= 1.0):
         raise PipelineError(f"iou_threshold must be in (0, 1], got {iou_threshold}.")
     if not (0.0 < accept_iou_threshold <= 1.0):
@@ -382,6 +402,7 @@ def compute_dataset_metrics(
         raise PipelineError("No matching JSON filenames found between prelabeled/ and corrected/.")
 
     per_image: list[dict[str, Any]] = []
+    segmentation_blocks: list[dict[str, Any]] = []
     all_matched_ious: list[float] = []
     all_geo_ious: list[float] = []
     paired_baseline_total = 0.0
@@ -425,6 +446,22 @@ def compute_dataset_metrics(
             corrected_sec=corr_sec,
             warnings=warnings,
         )
+        if include_segmentation:
+            ai_w, ai_h = int(ai_doc["imageWidth"]), int(ai_doc["imageHeight"])
+            hu_w, hu_h = int(hu_doc["imageWidth"]), int(hu_doc["imageHeight"])
+            if (ai_w, ai_h) != (hu_w, hu_h):
+                warnings.append(
+                    f"{image_name}: AI image size {ai_w}x{ai_h} differs from human "
+                    f"{hu_w}x{hu_h}; using human dimensions for segmentation metrics."
+                )
+            seg_block = compute_semantic_metrics(
+                ai_shapes=ai_doc["shapes"],
+                human_shapes=hu_doc["shapes"],
+                width=hu_w,
+                height=hu_h,
+            )
+            img_metrics["segmentation"] = seg_block
+            segmentation_blocks.append(seg_block)
         per_image.append(img_metrics)
 
         for key in totals:
@@ -449,7 +486,7 @@ def compute_dataset_metrics(
         if paired_baseline_total > 0:
             time_saved_pct = (total_time_saved_sec / paired_baseline_total) * 100.0
 
-    return {
+    result: dict[str, Any] = {
         "thresholds": {
             "iou_threshold": iou_threshold,
             "accept_iou_threshold": accept_iou_threshold,
@@ -471,6 +508,10 @@ def compute_dataset_metrics(
         "per_image": per_image,
         "warnings": warnings,
     }
+    if include_segmentation:
+        result["task"] = "segmentation"
+        result["segmentation_summary"] = aggregate_semantic_metrics(segmentation_blocks)
+    return result
 
 
 def write_metrics_reports(metrics: dict[str, Any], reports_dir: Path) -> tuple[Path, Path]:
@@ -480,6 +521,7 @@ def write_metrics_reports(metrics: dict[str, Any], reports_dir: Path) -> tuple[P
     csv_path = reports_dir / "metrics.csv"
     write_json(json_path, metrics)
 
+    has_segmentation = any(isinstance(row.get("segmentation"), dict) for row in metrics["per_image"])
     fieldnames = [
         "image",
         "total_ai_shapes",
@@ -497,11 +539,24 @@ def write_metrics_reports(metrics: dict[str, Any], reports_dir: Path) -> tuple[P
         "time_saved_sec",
         "time_saved_pct",
     ]
+    if has_segmentation:
+        fieldnames.extend(["seg_miou", "seg_mean_dice", "seg_pixel_accuracy"])
     with csv_path.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames)
         writer.writeheader()
         for row in metrics["per_image"]:
-            writer.writerow({key: row.get(key) for key in fieldnames})
+            csv_row = {key: row.get(key) for key in fieldnames if key in row or not key.startswith("seg_")}
+            seg = row.get("segmentation")
+            if has_segmentation:
+                if isinstance(seg, dict):
+                    csv_row["seg_miou"] = seg.get("mean_iou")
+                    csv_row["seg_mean_dice"] = seg.get("mean_dice")
+                    csv_row["seg_pixel_accuracy"] = seg.get("pixel_accuracy")
+                else:
+                    csv_row["seg_miou"] = None
+                    csv_row["seg_mean_dice"] = None
+                    csv_row["seg_pixel_accuracy"] = None
+            writer.writerow(csv_row)
 
     return json_path, csv_path
 
@@ -512,6 +567,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reports-dir", type=Path, default=Path("reports"), help="Reports output directory.")
     parser.add_argument("--iou-threshold", type=float, default=DEFAULT_IOU_THRESHOLD)
     parser.add_argument("--accept-iou-threshold", type=float, default=DEFAULT_ACCEPT_IOU_THRESHOLD)
+    parser.add_argument(
+        "--task",
+        choices=("detection", "segmentation"),
+        default="detection",
+        help="Evaluation task; 'segmentation' also computes pixel-level semantic metrics.",
+    )
     args = parser.parse_args(argv)
 
     metrics = compute_dataset_metrics(
@@ -521,6 +582,7 @@ def main(argv: list[str] | None = None) -> int:
         correction_times_path=args.data_dir / "corrected" / CORRECTION_TIMES_FILENAME,
         iou_threshold=args.iou_threshold,
         accept_iou_threshold=args.accept_iou_threshold,
+        include_segmentation=(args.task == "segmentation"),
     )
     json_path, csv_path = write_metrics_reports(metrics, args.reports_dir)
     s = metrics["summary"]
@@ -532,6 +594,18 @@ def main(argv: list[str] | None = None) -> int:
         else "N/A"
     )
     print(f"Evaluated {s['images_evaluated']} images | Acceptance: {acc_txt} | Mean IoU: {iou_txt} | Time saved: {save_txt}")
+    seg_summary = metrics.get("segmentation_summary")
+    if isinstance(seg_summary, dict):
+        seg_miou = seg_summary.get("mean_iou")
+        seg_dice = seg_summary.get("mean_dice")
+        seg_acc = seg_summary.get("pixel_accuracy")
+        miou_txt = f"{seg_miou:.3f}" if seg_miou is not None else "N/A"
+        dice_txt = f"{seg_dice:.3f}" if seg_dice is not None else "N/A"
+        acc_px_txt = f"{seg_acc * 100:.1f}%" if seg_acc is not None else "N/A"
+        print(
+            f"Semantic segmentation | mIoU: {miou_txt} | Mean Dice: {dice_txt} | "
+            f"Pixel accuracy: {acc_px_txt}"
+        )
     print(f"Wrote {json_path} and {csv_path}")
     return 0
 

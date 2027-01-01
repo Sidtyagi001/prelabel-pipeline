@@ -2,12 +2,13 @@
 
 # Pre-Label Pipeline
 
-**Human-in-the-loop AI pre-labeling, LabelMe correction, IoU quality evaluation, and annotation time-saved dashboard — all offline, reproducible, and safe for original datasets.**
+**Human-in-the-loop AI pre-labeling, LabelMe correction, IoU quality evaluation, and annotation time-saved dashboard for both object detection/annotation and segmentation (polygon + mask) — all offline, reproducible, and safe for original datasets.**
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Format: LabelMe JSON](https://img.shields.io/badge/Format-LabelMe%20JSON-0f766e)](#usage-guide)
+[![Tasks: Detection + Segmentation](https://img.shields.io/badge/Tasks-Detection%20%2B%20Segmentation-7c3aed)](#segmentation-mode)
 [![Dependencies: Pillow](https://img.shields.io/badge/Core%20Deps-Stdlib%20%2B%20Pillow-15803d)](requirements.txt)
-[![Tests: 13 Passing](https://img.shields.io/badge/Tests-13%20passing-15803d)](#running-tests)
+[![Tests: 40 Passing](https://img.shields.io/badge/Tests-40%20passing-15803d)](#running-tests)
 [![Dashboard: Offline HTML](https://img.shields.io/badge/Dashboard-Offline%20HTML%20%2B%20SVG-0284c7)](#screenshots)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate)](LICENSE)
 
@@ -17,7 +18,9 @@
 
 ---
 
-> **TL;DR:** `prelabel-pipeline` is a lightweight Python computer-vision workflow where a vision model pre-labels images into **LabelMe JSON** format, a human annotator reviews and corrects them in **labelme**, and a standalone offline HTML dashboard measures **acceptance rate**, **AI-vs-human IoU** (rectangles and polygons), and **time saved** against a manual baseline—while keeping original input files strictly read-only with SHA-256 verification.
+> **TL;DR:** `prelabel-pipeline` is a lightweight Python computer-vision workflow where a vision model pre-labels images into **LabelMe JSON** format, a human annotator reviews and corrects them in **labelme**, and a standalone offline HTML dashboard measures **acceptance rate**, **AI-vs-human IoU** (rectangles, polygons, and segmentation masks), **semantic segmentation mIoU / Dice / pixel accuracy**, and **time saved** against a manual baseline—while keeping original input files strictly read-only with SHA-256 verification.
+
+> **Segmentation support:** Run `python run_pipeline.py --task segmentation` (or `--task both`) for polygon + LabelMe `mask` (base64 PNG) pre-labeling, simulated/interactive correction, instance + semantic segmentation metrics, and a dedicated segmentation dashboard. See [Segmentation Mode](#segmentation-mode).
 
 ## Screenshots
 
@@ -26,6 +29,12 @@
 Zero external CDNs, zero web server needed — opens directly in any browser with KPI cards, shape outcome breakdown, per-image IoU/acceptance charts, manual baseline vs. AI-assisted timing comparison, and a full breakdown table.
 
 ![Pre-Labeling Quality and Efficiency Dashboard showing 57.1% acceptance rate, 85.7% match rate, 0.918 mean IoU, and 65.8% time saved](docs/screenshots/dashboard.png)
+
+### Segmentation Dashboard (`reports/segmentation/dashboard.html`)
+
+The segmentation dashboard adds semantic KPI cards (mIoU, Dice, pixel accuracy), an mIoU/Dice per-image chart, a per-class pixel metric table, and extra per-image segmentation columns alongside the original instance-level shape outcome metrics.
+
+![Segmentation dashboard showing 70.6% acceptance rate, 0.743 semantic mIoU, 0.843 mean Dice, and 94.8% pixel accuracy](docs/screenshots/segmentation-dashboard.png)
 
 ### AI Pre-Labels vs. Human-Corrected LabelMe Annotations
 
@@ -44,6 +53,7 @@ Side-by-side comparison generated directly from the included sample run (`data/r
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 - [Usage Guide](#usage-guide)
+- [Segmentation Mode](#segmentation-mode)
 - [Sample Output Results](#sample-output-results)
 - [Metric Definitions](#metric-definitions)
 - [Plugging in a Real Vision Model](#plugging-in-a-real-vision-model)
@@ -74,16 +84,18 @@ This tool answers that question with auditable, repeatable numbers:
 
 | Capability | Details |
 | :--- | :--- |
-| **LabelMe-Native Output** | Produces standard LabelMe JSON files (`imageData: null`, relative `imagePath`) for rectangles and polygons. |
-| **Pluggable Vision Model Hook** | Clean `PrelabelProvider` base class for YOLO, GroundingDINO, SAM, VLMs, or custom REST detectors; ships with an offline `mock` provider for instant testing. |
+| **LabelMe-Native Output** | Produces standard LabelMe JSON files (`imageData: null`, relative `imagePath`) for rectangles, polygons, and segmentation `mask` shapes (base64-encoded PNG + frame-corner points, matching LabelMe's mask format). |
+| **Segmentation Pre-Labeling** | `--task segmentation` runs an offline `mock-seg` provider over synthetic polygon/mask scenes (`data/segmentation/`) with realistic errors, or plug in your own `PrelabelProvider` returning polygon/rectangle/mask shapes. |
+| **Semantic Segmentation Metrics** | Pixel accuracy, per-class and mean IoU (mIoU), Dice/F1, precision, recall, frequency-weighted IoU, and per-image segmentation breakdown in JSON, CSV, and HTML dashboard. |
+| **Pluggable Vision Model Hook** | Clean `PrelabelProvider` base class for YOLO, GroundingDINO, SAM, VLMs, or custom REST detectors; ships with offline `mock` (detection) and `mock-seg` (segmentation) providers for instant testing. |
 | **Human-in-the-Loop Wrapper** | Copies pre-labels to a working directory, launches `labelme`, and records wall-clock review time per image (plus `--simulate-human` for headless/CI runs). |
-| **Exact & Rasterized IoU** | Exact continuous area IoU for `rectangle` pairs; memory-bounded bounding-box rasterized IoU via Pillow for `polygon` and mixed pairs. |
+| **Exact & Rasterized IoU** | Exact continuous area IoU for `rectangle` pairs; memory-bounded rasterized IoU via Pillow for `polygon`, `mask`, and mixed pairs. |
 | **Acceptance & Error Taxonomy** | Tracks `accepted`, `edited`, `relabeled`, `rejected` (FP), and `added` (FN) using configurable IoU thresholds. |
 | **Paired Time-Saved Tracking** | Compares `manual_baseline_sec` vs. `corrected_sec` strictly over paired images and warns on missing or zero baselines. |
 | **Offline HTML Dashboard** | Self-contained `reports/dashboard.html` with inline SVG charts, responsive layout, HTML escaping, and clear `Sample / Simulated Data` labeling. |
 | **Strict Input Immutability** | `data/raw/manifest.json` stores SHA-256 digests and fails loudly if any original input file is altered or removed. |
 | **Machine-Readable Reports** | Exports both `reports/metrics.json` (nested shape-level audit) and `reports/metrics.csv` (spreadsheet-ready per-image summary). |
-| **Error Handling & Tests** | Validates malformed JSON, missing fields, invalid coordinates, unknown providers, and unsupported shape types (`13/13` tests passing). |
+| **Error Handling & Tests** | Validates malformed JSON, missing fields, invalid coordinates, malformed mask payloads, unknown providers, and unsupported shape types (`40/40` tests passing). |
 
 ---
 
@@ -104,6 +116,8 @@ flowchart LR
 
 Every stage writes only to its own directory. `data/raw/` is strictly read-only and verified via `manifest.json` at the start and end of pipeline runs.
 
+The exact same flow runs for **segmentation** (`--task segmentation`): the raw root defaults to `data/segmentation/`, the provider emits polygon and LabelMe `mask` shapes, the human correction stage preserves mask payloads, and evaluation adds pixel-level **semantic metrics** (mIoU, Dice, pixel accuracy, per-class stats) alongside instance-level shape outcomes. Use `--task both` to run detection/annotation and segmentation together.
+
 ---
 
 ## Project Structure
@@ -117,6 +131,7 @@ prelabel-pipeline/
 ├── docs/
 │   └── screenshots/
 │       ├── dashboard.png           # Rendered dashboard screenshot
+│       ├── segmentation-dashboard.png # Rendered segmentation dashboard screenshot
 │       └── annotation-comparison.png # AI vs. human sample comparison
 ├── src/
 │   ├── __init__.py
@@ -124,19 +139,28 @@ prelabel-pipeline/
 │   ├── sample_data.py              # Synthetic scenes + manual_baseline.json generator
 │   ├── prelabel.py                 # PrelabelProvider interface + mock detector
 │   ├── annotate.py                 # labelme wrapper + --simulate-human mode
-│   ├── metrics.py                  # IoU, greedy matching, time-saved engine
-│   └── dashboard.py                # Self-contained HTML/SVG dashboard builder
+│   ├── metrics.py                  # IoU, greedy matching, time-saved engine (+ semantic metrics hook)
+│   ├── segmentation.py             # Mask encode/decode, mask/polygon rasterization IoU, semantic metrics
+│   ├── segmentation_data.py        # Synthetic segmentation images, truth metadata & baseline generator
+│   └── dashboard.py                # Self-contained HTML/SVG dashboard builder (+ segmentation views)
 ├── tests/
-│   └── test_pipeline.py            # 13 unit & integration tests (unittest/pytest)
+│   ├── test_pipeline.py            # 13 original unit & integration tests (unittest/pytest)
+│   └── test_segmentation.py        # 27 segmentation/mask/semantic tests (unittest/pytest)
 ├── data/
 │   ├── raw/                        # Read-only sample images, baseline & manifest.json
 │   ├── sample_meta/                # Synthetic metadata (mock/simulation only)
 │   ├── prelabeled/                 # AI-generated LabelMe JSONs
-│   └── corrected/                  # Human-corrected LabelMe JSONs + timings
+│   ├── corrected/                  # Human-corrected LabelMe JSONs + timings
+│   └── segmentation/               # Same layout for the segmentation sample pipeline
+│       ├── raw/                    # Read-only seg_01..04.png, baseline & manifest.json
+│       ├── sample_meta/            # segmentation_truth.json (polygon + mask truth)
+│       ├── prelabeled/             # AI-generated mask/polygon LabelMe JSONs
+│       └── corrected/              # Human-corrected segmentation JSONs + timings
 └── reports/
     ├── metrics.json                # Full nested metrics & per-shape outcomes
     ├── metrics.csv                 # Per-image summary table for Excel/BI tools
-    └── dashboard.html              # Offline interactive-tooltip SVG dashboard
+    ├── dashboard.html              # Offline interactive-tooltip SVG dashboard
+    └── segmentation/               # Segmentation metrics.json, metrics.csv & dashboard.html
 ```
 
 ---
@@ -183,6 +207,18 @@ python run_pipeline.py
 
 Then open **`reports/dashboard.html`** directly in your browser (Chrome, Brave, Edge, Firefox, or Safari).
 
+Run the **segmentation** sample workflow (polygon + LabelMe mask pre-labeling with pixel-level metrics):
+
+```bash
+python run_pipeline.py --task segmentation
+```
+
+Then open **`reports/segmentation/dashboard.html`**. Run both tasks back-to-back with:
+
+```bash
+python run_pipeline.py --task both
+```
+
 ---
 
 ## Usage Guide
@@ -207,6 +243,36 @@ python -m src.metrics --iou-threshold 0.50 --accept-iou-threshold 0.90
 python -m src.dashboard --metrics reports/metrics.json --output reports/dashboard.html
 ```
 
+### 1b. Run the Segmentation Pipeline (per stage)
+
+```bash
+# Generate 4 synthetic segmentation scenes (polygon + mask truth) in data/segmentation/raw/
+python -m src.segmentation_data
+
+# Pre-label with the offline segmentation provider (polygon + LabelMe mask shapes)
+python -m src.prelabel --provider mock --task segmentation --data-dir data/segmentation
+
+# Human correction (simulated offline; omit --simulate-human for labelme GUI)
+# Short form:
+python -m src.annotate --simulate-human --task segmentation --data-dir data/segmentation
+# Equivalent explicit paths:
+python -m src.annotate --simulate-human \
+  --raw-dir data/segmentation/raw \
+  --prelabeled-dir data/segmentation/prelabeled \
+  --corrected-dir data/segmentation/corrected \
+  --truth data/segmentation/sample_meta/segmentation_truth.json
+
+# Metrics with pixel-level semantic segmentation (mIoU, Dice, pixel accuracy)
+python -m src.metrics --task segmentation \
+  --data-dir data/segmentation --reports-dir reports/segmentation
+
+# Offline segmentation dashboard
+python -m src.dashboard --metrics reports/segmentation/metrics.json \
+  --output reports/segmentation/dashboard.html
+```
+
+> Tip: `python run_pipeline.py --task segmentation` runs all of the above in one command using the exact defaults shown.
+
 ### 2. Interactive Human Correction with `labelme`
 
 Once `labelme` is installed:
@@ -225,13 +291,42 @@ What happens automatically:
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
-| `--data-dir` | `data` | Root directory containing `raw/`, `prelabeled/`, and `corrected/`. |
-| `--reports-dir` | `reports` | Output directory for `metrics.json`, `metrics.csv`, and `dashboard.html`. |
-| `--provider` | `mock` | Registered pre-label provider name from `build_provider(...)`. |
+| `--task` | `detection` | `detection` (annotation boxes/polygons), `segmentation` (polygon + mask shapes with semantic metrics), or `both`. |
+| `--data-dir` | `data` (`data/segmentation` for segmentation) | Root directory containing `raw/`, `prelabeled/`, and `corrected/`. |
+| `--reports-dir` | `reports` (`reports/segmentation` for segmentation) | Output directory for `metrics.json`, `metrics.csv`, and `dashboard.html`. |
+| `--provider` | `mock` | Registered pre-label provider name from `build_provider(...)` (`mock` or `mock-seg`). |
 | `--interactive` | `False` | Launch `labelme` GUI for manual corrections instead of simulation. |
 | `--force-sample` | `False` | Explicitly regenerate synthetic sample data in `data/raw/`. |
 | `--iou-threshold` | `0.50` | Minimum IoU required to match an AI shape with a human shape. |
 | `--accept-iou-threshold` | `0.90` | Minimum IoU (same label) to count an AI shape as `accepted` without edits. |
+
+---
+
+## Segmentation Mode
+
+`prelabel-pipeline` supports instance-level segmentation shapes and pixel-level semantic segmentation evaluation in addition to bounding boxes/polygons:
+
+- **Supported LabelMe shapes:** `rectangle`, `polygon`, and `mask`.
+- **LabelMe mask format:** `shape_type: "mask"`, exactly two frame-corner `points` (`[[x0, y0], [x1, y1]]`), and `mask` as a base64-encoded PNG (0/255 or 0/1 single-channel; both are handled and normalized). This matches LabelMe's native mask representation, so masks round-trip through `labelme` and can be converted to polygons there.
+- **Mask ↔ polygon interoperability:** `make_mask_shape_from_polygon(...)` in `src/segmentation.py` converts any polygon/rectangle truth to a tight LabelMe mask shape, and IoU between a mask and a polygon/rectangle rasterizes both on a shared canvas.
+- **Instance metrics:** masks participate in the same greedy IoU matching and `accepted / edited / relabeled / rejected / added` taxonomy as boxes and polygons.
+- **Semantic metrics:** with `--task segmentation` (or `include_segmentation=True`), every image gets a semantic label map built from its polygon/rectangle/mask shapes and compared against the human-corrected map:
+  - **Pixel Accuracy** — fraction of all image pixels with matching class labels.
+  - **mIoU** — mean per-class pixel IoU over all foreground classes present in either map.
+  - **Mean Dice (F1)** — mean per-class `2·TP / (2·TP + FP + FN)`.
+  - **Frequency-weighted IoU** — per-class IoU weighted by ground-truth pixel count.
+  - **Per-class stats** — IoU, Dice, precision, recall, GT pixels, predicted pixels.
+- **Reports:** segmentation runs write `metrics.json` (including `task: "segmentation"`, per-image `segmentation` blocks, and dataset `segmentation_summary`), `metrics.csv` (adds `seg_miou`, `seg_mean_dice`, `seg_pixel_accuracy` columns), and an offline dashboard with semantic KPI cards, an mIoU/Dice per-image chart, a per-class table, and extra per-image columns.
+- **Synthetic sample data:** `python -m src.segmentation_data` generates 4 deterministic scenes (`seg_01.png`–`seg_04.png`) with ground truth in both polygon and mask form, plus `manual_baseline.json` and a SHA-256 `manifest.json` under `data/segmentation/raw/`. The default `mock-seg` provider injects realistic errors: shifted polygons/masks, a missed car instance, a mislabeled tree (`tree → person`), and a hallucinated person mask.
+- **Immutability:** the segmentation pipeline enforces the exact same read-only manifest verification on `data/segmentation/raw/`.
+
+```bash
+# Run segmentation sample pipeline (defaults: data/segmentation + reports/segmentation)
+python run_pipeline.py --task segmentation
+
+# Run detection/annotation and segmentation together
+python run_pipeline.py --task both
+```
 
 ---
 
@@ -248,6 +343,18 @@ Output from the included 6-image synthetic sample dataset (`reports/metrics.csv`
 | `scene_05.png` | 3 / 2 | 2 | 0 | 0 | 1 | 0 | 66.7% | 1.000 | 56.0s | 14.0s | **42.0s (75.0%)** |
 | `scene_06.png` | 4 / 4 | 2 | 2 | 0 | 0 | 0 | 50.0% | 0.902 | 80.0s | 23.5s | **56.5s (70.6%)** |
 | **Total / Mean** | **21 / 21** | **12** | **6** | **1** | **2** | **2** | **57.1%** | **0.918** | **455.0s** | **155.5s** | **299.5s (65.8%)** |
+
+Output from the included 4-image synthetic **segmentation** sample dataset (`reports/segmentation/metrics.csv`):
+
+| Image | AI / Human | Accepted | Edited | Relabeled | Rejected (FP) | Added (FN) | Accept Rate | Mean IoU | Seg mIoU | Dice | Pixel Acc | Time Saved |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `seg_01.png` | 4 / 4 | 3 | 1 | 0 | 0 | 0 | 75.0% | 0.939 | 0.937 | 0.965 | 98.8% | **91.5s (83.2%)** |
+| `seg_02.png` | 3 / 4 | 2 | 0 | 1 | 0 | 1 | 66.7% | 1.000 | 0.319 | 0.359 | 85.1% | **63.0s (66.3%)** |
+| `seg_03.png` | 6 / 5 | 4 | 1 | 0 | 1 | 0 | 66.7% | 0.942 | 0.866 | 0.921 | 96.4% | **79.0s (65.8%)** |
+| `seg_04.png` | 4 / 4 | 3 | 1 | 0 | 0 | 0 | 75.0% | 0.975 | 0.975 | 0.987 | 98.8% | **81.0s (77.1%)** |
+| **Total / Mean** | **17 / 17** | **12** | **3** | **1** | **1** | **1** | **70.6%** | **0.958** | **0.743** | **0.843** | **94.8%** | **314.5s (73.1%)** |
+
+Per-class semantic results across the segmentation sample (micro-aggregated pixels): `car` IoU 0.699 / Dice 0.823, `person` 0.552 / 0.711, `road` 0.986 / 0.993, `tree` 0.734 / 0.847.
 
 ---
 
@@ -266,6 +373,11 @@ Shapes are paired per image using **greedy highest-IoU matching** (same-label pa
 | **Match Rate (Kept)** | $(\text{accepted} + \text{edited}) / \text{total\_ai\_shapes}$ |
 | **Mean IoU** | Mean IoU across matched same-label shapes (`accepted + edited`). Reports also include `mean_geo_iou_including_relabels`. |
 | **Time Saved (sec & %)** | Paired sum of $\text{baseline\_sec} - \text{corrected\_sec}$ across images having **both** valid timings. |
+| **Mask IoU** | LabelMe `mask` shapes (decoded from base64 PNG, placed at their frame origin) and polygon/rectangle shapes are rasterized on a shared union-bounded canvas (capped at 2048 px per side) before computing IoU. |
+| **Semantic Pixel Accuracy** | $\text{correctly labeled pixels} / \text{total image pixels}$, where each pixel takes the foreground class of the topmost shape covering it (0 = background). |
+| **Semantic mIoU** | Mean over foreground classes present in either AI or human label maps of $\text{TP} / (\text{TP} + \text{FP} + \text{FN})$ at pixel level. |
+| **Semantic Mean Dice** | Mean over foreground classes of $2\text{TP} / (2\text{TP} + \text{FP} + \text{FN})$ (equivalently $2\,\text{IoU}/(1+\text{IoU})$ per class). |
+| **Frequency-Weighted IoU** | $\sum_c w_c \cdot \text{IoU}_c$ with $w_c = \text{GT pixels}_c / \sum_k \text{GT pixels}_k$. |
 
 ---
 
@@ -294,6 +406,30 @@ Register your provider inside `build_provider(...)` in [`src/prelabel.py`](src/p
 python run_pipeline.py --provider my-detector --interactive
 ```
 
+### Segmentation / Mask Provider Example
+
+For segmentation, return `polygon` shapes and/or LabelMe `mask` shapes (e.g. from SAM, YOLO-seg, or Mask R-CNN):
+
+```python
+from pathlib import Path
+from src.prelabel import PrelabelProvider
+from src.segmentation import make_mask_shape_from_polygon
+from src.io_utils import make_labelme_shape
+
+class MySegmenterProvider(PrelabelProvider):
+    name = "my-segmenter"
+
+    def predict(self, image_path: Path, width: int, height: int) -> list[dict]:
+        polygon = [[120, 40], [280, 48], [270, 390], [130, 380]]
+        return [
+            make_labelme_shape("person", "polygon", polygon),
+            # Or emit a LabelMe mask shape (base64 PNG + frame-corner points):
+            make_mask_shape_from_polygon("person", polygon),
+        ]
+```
+
+Then register it in `build_provider(...)` (for example as `"my-segmenter"`) and run `python run_pipeline.py --task segmentation --provider my-segmenter --interactive`, or call `run_all(..., task="segmentation")` directly.
+
 ---
 
 ## Input Immutability & Data Safety
@@ -314,13 +450,21 @@ Runs cleanly with Python's built-in `unittest` (or `pytest` if installed):
 python -m unittest discover -s tests -v
 ```
 
-Test coverage (`13/13` passing) includes:
+Test coverage (`40/40` passing: 13 original detection tests + 27 segmentation/mask/semantic tests) includes:
 - Exact rectangle IoU (identical, reversed corners, partial overlap, disjoint, zero-area degenerate)
-- Polygon and rectangle-vs-polygon rasterized IoU
+- Polygon and rectangle-vs-polygon rasterized IoU; polygon↔mask equivalence, mask-vs-mask shifted/disjoint/overlap IoU, large-mask scaling, and mask-vs-rectangle IoU
+- LabelMe mask validation (2 frame points required, non-empty base64 PNG, malformed base64/PNG rejected, 0/1 binary masks normalized) and mask round-trip decoding
+- Semantic segmentation metrics against hand-computed confusion matrices (pixel accuracy, mIoU, Dice, precision, recall, frequency-weighted IoU, empty predictions / empty ground truth)
+- Semantic rasterization of `polygon`, `rectangle`, and `mask` shapes; negative-origin masks clipped to image bounds; out-of-canvas clipping
+- Segmentation sample generation, SHA-256 tamper detection, `--force` regeneration refusal, and CLI
+- Deterministic `mock-seg` provider output (polygon + mask shapes, injected errors) and directory pre-labeling
+- Mask preservation through `--simulate-human` correction with pre-labeled JSON hashes unchanged
+- End-to-end `run_pipeline.py --task segmentation` and `--task both` CLI runs, CSV segmentation columns, and dashboard segmentation sections
+- Detection pipeline regression test confirming original KPIs/outputs are unchanged
 - Outcome classification (`accepted`, `edited`, `relabeled`, `rejected`, `added`), empty scenes, and negative time-saved values
 - Malformed JSON, missing required fields, non-numeric coordinates, unknown providers
 - Unsupported shape-type warnings, missing baseline warnings, and zero-baseline division guards
-- HTML escaping in dashboard output (XSS-safe filenames/warnings)
+- HTML escaping in dashboard output (XSS-safe filenames, warnings, and class labels)
 - Full end-to-end sample run + SHA-256 tamper detection
 
 ---
@@ -331,6 +475,7 @@ Test coverage (`13/13` passing) includes:
 - **`Missing manual baseline time` warning**: Add the image filename key (e.g., `"scene_01.png": 72.0`) under `"images"` in `data/raw/manual_baseline.json`. Missing entries are safely excluded from time-saved totals instead of treated as zero.
 - **`Original input file was modified` (`ImmutabilityError`)**: A file inside `data/raw/` changed relative to `data/raw/manifest.json`. Restore the original file before continuing.
 - **Skipped shape warnings**: Non-area LabelMe shapes (`point`, `line`, `linestrip`, `circle`) are skipped from IoU calculation with an explicit warning in both `reports/metrics.json` and the dashboard.
+- **Mask validation errors (`DataValidationError`)**: LabelMe `mask` shapes must have exactly two frame-corner points and a non-empty base64 PNG `mask` field. Regenerate masks with `labelme`, `make_mask_shape_from_polygon(...)`, or fix malformed base64/PNG data.
 
 ---
 
@@ -351,13 +496,20 @@ Yes. The core pipeline, metrics engine, test suite, and offline HTML dashboard r
 ### How do I evaluate a real detector like YOLO, GroundingDINO, or SAM?
 Subclass `PrelabelProvider` in `src/prelabel.py`, return LabelMe-compatible shape dicts from `predict(image_path, width, height)`, register it in `build_provider(...)`, and invoke `python run_pipeline.py --provider <name> --interactive`.
 
+### Does it work for segmentation, not just bounding boxes?
+Yes. The pipeline supports polygon and LabelMe `mask` shapes end to end: segmentation sample generation, pre-labeling (`--task segmentation` / `--provider mock-seg`), mask-preserving human correction, instance-level matching with mask IoU, and pixel-level semantic metrics (mIoU, Dice, pixel accuracy, per-class stats) in JSON, CSV, and the offline HTML dashboard.
+
+### What does `python run_pipeline.py --task both` do?
+It runs the original detection/annotation pipeline into `data/` + `reports/`, then the segmentation pipeline into `data/segmentation/` + `reports/segmentation/`, verifying the read-only manifest of each raw input directory. Existing files from previous runs are regenerated from immutable raw inputs; original raw images/baselines are never modified.
+
 ---
 
 ## Known Limits
 
 - **Sample data & mock model by default:** The built-in `mock` provider reads synthetic metadata from `data/sample_meta/synthetic_truth.json` and injects deterministic errors to demonstrate metrics without downloading ML weights.
 - **Simulated timings in default mode:** `manual_baseline.json` and `--simulate-human` timings are illustrative. Interactive timing measures total wall-clock time while `labelme` is open (including pauses).
-- **Shape type coverage:** IoU supports `rectangle` (exact continuous area) and `polygon` (1-pixel rasterization on a clipped canvas, capped at `2048 px` per side). Other shape types are skipped with a logged warning.
+- **Shape type coverage:** IoU supports `rectangle` (exact continuous area), `polygon` (1-pixel rasterization on a clipped canvas, capped at `2048 px` per side), and `mask` (base64 PNG decoded and rasterized on the same shared canvas, also capped at `2048 px` per side). Other shape types are skipped with a logged warning.
+- **Semantic overlap precedence:** Semantic label maps are painted in annotation order, so later shapes win on overlapping pixels (matching LabelMe's topmost-shape convention). Up to 255 foreground classes are supported per image.
 - **Matching algorithm:** Uses greedy highest-IoU matching instead of Hungarian optimal assignment; results can differ slightly in densely packed overlapping same-class clusters.
 - **Static dashboard:** `reports/dashboard.html` is regenerated on demand rather than served as a live multi-user web app with review queues.
 - **Manifest protection level:** SHA-256 verification detects accidental edits during pipeline runs; it does not modify OS-level file permissions.

@@ -1,0 +1,150 @@
+{
+  "version": "5.5.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "road",
+      "points": [
+        [
+          0.0,
+          364.0
+        ],
+        [
+          639.0,
+          352.0
+        ],
+        [
+          639.0,
+          479.0
+        ],
+        [
+          0.0,
+          479.0
+        ]
+      ],
+      "group_id": null,
+      "description": "mock:auto",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "car",
+      "points": [
+        [
+          104.0,
+          276.0
+        ],
+        [
+          278.0,
+          264.0
+        ],
+        [
+          300.0,
+          348.0
+        ],
+        [
+          90.0,
+          358.0
+        ]
+      ],
+      "group_id": null,
+      "description": "mock:auto",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "car",
+      "points": [
+        [
+          366.0,
+          272.0
+        ],
+        [
+          548.0,
+          372.0
+        ]
+      ],
+      "group_id": null,
+      "description": "mock:auto",
+      "shape_type": "mask",
+      "flags": {},
+      "mask": "iVBORw0KGgoAAAANSUhEUgAAALcAAABlCAAAAAAq8y1nAAABOElEQVR4nO3bQWrDQBBE0Zpm7n/lyiYYO5FtmUhK/aHfyjggPkU7O0mttdZaa203P//TFKX00VB06Uja2wc8Y2JKr7kTn9w3gzd9ZWJK/3QnTgmcyaO+MDGlj0rhDO3W3m7EmSh/b0O7tXa3lcZL7w1RWqPbyuOF96YoARjarbfdiT/LTYy9De3Wot1WKK+5N0eJwa+6Y8+buze229BurddtJfNye5OUMPykO/u8uXtjuw3t1mY36ryF2tvQ7jvdfe2h1O+vEEpMJRRDu/WzG3beou1taLfW6LZgSjCGdn/r7msPpe4+k5SYSjiGduvWzTtvEfc2tFvwbgvG7L2JSkQm720BlZAM7VbY+5e73zsaMec94vceBzzj1O4TX6adhzzl+rd9x2fn/e+vI7/dO6ZQ21L+nXzoC0rDNZes0gQoAAAAAElFTkSuQmCC"
+    },
+    {
+      "label": "tree",
+      "points": [
+        [
+          468.0,
+          84.0
+        ],
+        [
+          612.0,
+          300.0
+        ]
+      ],
+      "group_id": null,
+      "description": "mock:auto",
+      "shape_type": "mask",
+      "flags": {},
+      "mask": "iVBORw0KGgoAAAANSUhEUgAAAJEAAADZCAAAAAAFuI3+AAACrklEQVR4nO2b0W6jQBAEe0b5/1/uU+TklLMxi9ewU5vbeokEsqfUPWDygFSA905+MDQGGvnlT0SNRozIyCd9zwdD410j60KiSCN6M7KGk6KRtIhUlZF/S2se5zFtRjgjXznYvyMjnJH1n2XkX9CaVUOKRtaN9otGVaVptdafUVlpqmzNc++RVUaKRlZG5JkzwhlZhaRoZOl0HzQqLU2rta6MRpbmx0OrtTYJu9JU3ppxRmobVZemCTLCGXm0gOfLCGdklZPVAjLOSLtGgNJEz6gE7xgRShMgo6mMLAJZLaD7JAhGembEKE3ojOrwthGkNCEymsXIlRaeIyOckUUhRSMZEXmCjHBGFocUA+OM9K8RqTRBMyLgn0ao0oTJiG1koUhRMM7om6SVJmJGGHz7k7TSBMroi2XUJi95ga2P20qv1tqsjNqLlNe8m/kGq7XZMjLO6JO86LXjfpAZwUihMDWjEIkUjRQL44xENQqBSMEwzkjLaMKM4mZEuthSLAJnpGXUIv5mBFrtFInAGX2yjHaJnxlxVjvFIXBGN5bRDnGXEWa1UxQCZ/TNMnpKPGZEWe0Ug8AZiWYUOCNtGkFWO0UgcEaiGQXOSM+MGKud1QK6T4JgJJpR4Iy0Y4RY7awWUOCMRDMKnJH2jQirncXzA2ckmlFovoxC5WTp9NCErY0ltg6ujNrcZzTyYovNo6u1dh0rozYPGQ1b7XhyfLXW7mJl1OYxozGrHU/PrNbaRayM2mxkNGC1Y+fcaq3dwsqovahbGdX+Y5uikeNHRu9p44yu0oo3z+t0qxOMTtY6y+g0rebA1+897nU5OLDvbuiuTx2b98b92TijLq3rjV7UOjDuvF9V44yOWB2ZdsGTh9+bdtWzkLunXfp05p5hlz8v+tVhY55gPXDWCxy8a/0BHJhUm5VdIAMAAAAASUVORK5CYII="
+    },
+    {
+      "label": "person",
+      "points": [
+        [
+          238.0,
+          64.0
+        ],
+        [
+          292.0,
+          66.0
+        ],
+        [
+          308.0,
+          148.0
+        ],
+        [
+          300.0,
+          248.0
+        ],
+        [
+          230.0,
+          250.0
+        ],
+        [
+          244.0,
+          160.0
+        ]
+      ],
+      "group_id": null,
+      "description": "mock:auto",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "person",
+      "points": [
+        [
+          36.0,
+          52.0
+        ],
+        [
+          125.0,
+          165.0
+        ]
+      ],
+      "group_id": null,
+      "description": "mock:false_positive",
+      "shape_type": "mask",
+      "flags": {},
+      "mask": "iVBORw0KGgoAAAANSUhEUgAAAFoAAAByCAAAAAD2PJmFAAABcUlEQVR4nNXZ0Y6DIBCF4fmJ7//KZ7M2bWy1CjinycwVa+DrhAUHYkRG6Ojhkk8+g8ghuZu1Rjov+WTXhCjuQEtakue0IjNII/l80MIWrQItHx01afnoMNLa07mbsNqEhEpm7aTlo6MmLR8dNWn56KhJy0fHj2jlitrQrmilaPnoqEnLR0dNWj46jLR8dNSkVTLr/2imO4HqTogpVDLrMNIqmTUVs6biCsFGU3HL4KPXaI5KwIO2yVHr34iPDhuNjebVKjQhbGjmPlV1RJv9DHYc7NpZu539XFsmhWcjI3GOV0h+4mzaSrQ+1jWp8vuWAeNuxPjlDozvEOYg+iBlyMdvPsbpAUX3mW/va8boQUI3lZMqwz35tICBsTbSZTBVdsFY0YnZHj1Zae63e84hdPSZH6YJoPP0RF+3yTEaHd9/5mNQHjlOgvGkyuWDaTqGEh89X/P1j/Oug0uF9FsByf3iLdbEr4bO3WVsl5Q1rivnH0JsKvbhmVF9AAAAAElFTkSuQmCC"
+    }
+  ],
+  "imagePath": "../raw/seg_03.png",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640
+}

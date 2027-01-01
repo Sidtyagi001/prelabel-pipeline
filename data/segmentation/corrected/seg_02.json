@@ -1,0 +1,114 @@
+{
+  "version": "5.5.0",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "road",
+      "points": [
+        [
+          0.0,
+          382.0
+        ],
+        [
+          639.0,
+          368.0
+        ],
+        [
+          639.0,
+          479.0
+        ],
+        [
+          0.0,
+          479.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "tree",
+      "points": [
+        [
+          424.0,
+          118.0
+        ],
+        [
+          528.0,
+          96.0
+        ],
+        [
+          574.0,
+          190.0
+        ],
+        [
+          532.0,
+          306.0
+        ],
+        [
+          424.0,
+          298.0
+        ],
+        [
+          388.0,
+          196.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "car",
+      "points": [
+        [
+          72.0,
+          262.0
+        ],
+        [
+          226.0,
+          248.0
+        ],
+        [
+          254.0,
+          344.0
+        ],
+        [
+          56.0,
+          356.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "person",
+      "points": [
+        [
+          300.0,
+          146.0
+        ],
+        [
+          368.0,
+          340.0
+        ]
+      ],
+      "group_id": null,
+      "description": "human:verified",
+      "shape_type": "mask",
+      "flags": {},
+      "mask": "iVBORw0KGgoAAAANSUhEUgAAAEUAAADDCAAAAADxD4MwAAABLklEQVR4nO2bwW7CUAwEvRb//8tbtYBQokdb4m2zdT1HlIyGfblBIg7A/QeXF659zuWFa5+TcQRKLOFsgcQSJ1po1LJjLOtDUu0CiUVBdrDQqKWhhVsL/v43amihUYuxBae2UGJ5MJYf2IVGLVtL+eHNqkBgoVHLnbGsD+m6S/Wxy+L9V8ayPqTZZc1tl+LDm6E4pKxaPhjLet6+u8CopQCNWmIsa6heFxJLiexmoVFLdLbg7BZ47lIhS3f/BwuNWo4Do5YYy++sS6OW48CoJcby1bq1v1hk6W43C4xaWlto1NLDAqOW1hYatfSwwKjF1EKjljLZxwKjFlMLjVrqZBsLjFrkFkosAlIhibFsgOculFgU5FhMd4FRy4M88T2bPRrLJ+8fvfPdn6Yku7wBthwfgC0y+8cAAAAASUVORK5CYII="
+    }
+  ],
+  "imagePath": "../raw/seg_02.png",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640
+}
